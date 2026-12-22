@@ -106,7 +106,8 @@ class ConversationController extends XFCP_ConversationController
 			->order('message_date')
 			->limit(1, $offset);
 
-		return (bool)$messageFinder->fetchOne();
+		// Only the ID, so the index answers this without reading every skipped message.
+		return (bool)$messageFinder->fetchColumns('message_id');
 	}
 
 	/**

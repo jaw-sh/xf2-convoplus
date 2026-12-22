@@ -48,6 +48,7 @@ namespace HappyBoard\ConvoPlus\XF\Entity
 
 namespace HappyBoard\ConvoPlus\XF\Finder
 {
+	class XFCP_ConversationMessageFinder extends \XF\Finder\ConversationMessageFinder {}
 	class XFCP_ConversationRecipientFinder extends \XF\Finder\ConversationRecipientFinder {}
 	class XFCP_ConversationUserFinder extends \XF\Finder\ConversationUserFinder {}
 }
@@ -72,6 +73,7 @@ namespace HappyBoard\ConvoPlus\XF\Report
 namespace HappyBoard\ConvoPlus\XF\Repository
 {
 	class XFCP_Conversation extends \XF\Repository\Conversation {}
+	class XFCP_ConversationMessageRepository extends \XF\Repository\ConversationMessageRepository {}
 }
 
 namespace HappyBoard\ConvoPlus\XF\Search\Data

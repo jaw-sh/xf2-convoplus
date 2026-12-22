@@ -41,6 +41,9 @@
     "XF-Entity-Report_HappyBoard-ConvoPlus-XF-Entity-Report.json": {
         "hash": "1ccf6a3d5dcd35543c2287a2d74e32dd"
     },
+    "XF-Finder-ConversationMessageFinder_HappyBoard-ConvoPlus-XF-Finder-ConversationMessageFinder.json": {
+        "hash": "3fa0dd0114e5f7267badc5f6727be1bd"
+    },
     "XF-Finder-ConversationRecipientFinder_HappyBoard-ConvoPlus-XF-Finder-ConversationRecipientFinder.json": {
         "hash": "c7d0fd6bfd77289f5ec07ed70944c723"
     },
@@ -61,6 +64,9 @@
     },
     "XF-Report-ConversationMessageHandler_HappyBoard-ConvoPlus-XF-Report-ConversationMessageHandler.json": {
         "hash": "50380c8795dc3468ddbb49a0a55c6ad9"
+    },
+    "XF-Repository-ConversationMessageRepository_HappyBoard-ConvoPlus-XF-Repository-ConversationMessageRepository.json": {
+        "hash": "ad8d4da1e52f92c7c1702e8869f74bca"
     },
     "XF-Repository-Conversation_HappyBoard-ConvoPlus-XF-Repository-Conversation.json": {
         "hash": "fa27c73423af6e03f6bcacba9ede5654"

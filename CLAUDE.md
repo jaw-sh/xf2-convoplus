@@ -58,10 +58,12 @@ Class extensions:
 - XF\Entity\ConversationMessage -> HappyBoard\ConvoPlus\XF\Entity\ConversationMessage
 - XF\Entity\ConversationRecipient -> HappyBoard\ConvoPlus\XF\Entity\ConversationRecipient
 - XF\Entity\ConversationUser -> HappyBoard\ConvoPlus\XF\Entity\ConversationUser
+- XF\Finder\ConversationMessageFinder -> HappyBoard\ConvoPlus\XF\Finder\ConversationMessageFinder
 - XF\Finder\ConversationRecipientFinder -> HappyBoard\ConvoPlus\XF\Finder\ConversationRecipientFinder
 - XF\Pub\Controller\ConversationController -> HappyBoard\ConvoPlus\XF\Pub\Controller\ConversationController
 - XF\Pub\Controller\ReportController -> HappyBoard\ConvoPlus\XF\Pub\Controller\ReportController
 - XF\Repository\Conversation -> HappyBoard\ConvoPlus\XF\Repository\Conversation
+- XF\Repository\ConversationMessageRepository -> HappyBoard\ConvoPlus\XF\Repository\ConversationMessageRepository
 - XF\Service\Conversation\MessageManagerService -> HappyBoard\ConvoPlus\XF\Service\Conversation\MessageManagerService
 - XF\Service\Conversation\NotifierService -> HappyBoard\ConvoPlus\XF\Service\Conversation\NotifierService
 - XF\Service\Conversation\ReplierService -> HappyBoard\ConvoPlus\XF\Service\Conversation\ReplierService
