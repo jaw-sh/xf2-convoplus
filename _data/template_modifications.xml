@@ -41,4 +41,14 @@ $0]]></replace>
     <find><![CDATA[/(<xf:macro id="item"[\s\S]*?>)([\s\S]*?)(<\/xf:macro>)/]]></find>
     <replace><![CDATA[$1<xf:if is="$report.isPrunedConversationReport()"><xf:macro id="hb_convo_pruned_report_macros::item" arg-report="{$report}" /><xf:else />$2</xf:if>$3]]></replace>
   </modification>
+  <modification type="public" template="conversation_message_macros" modification_key="hb_convo_message_replies_action_bar" description="Adds a View replies link to direct messages." execution_order="10" enabled="1" action="str_replace">
+    <find><![CDATA[<xf:if is="$message.canReport()">]]></find>
+    <replace><![CDATA[<xf:if is="$message.hasHbReplies()">
+													<a href="{{ link('direct-messages/replies/replies', $message) }}"
+														class="actionBar-action actionBar-action--replies"
+														data-xf-click="overlay" data-cache="false">{{ phrase('hb_convo_view_replies') }}</a>
+												</xf:if>
+
+												$0]]></replace>
+  </modification>
 </template_modifications>

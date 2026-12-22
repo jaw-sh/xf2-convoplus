@@ -2,7 +2,10 @@
 
 namespace HappyBoard\ConvoPlus\XF\Pub\Controller;
 
+use HappyBoard\ConvoPlus\Repository\MessageReply;
+use XF\Entity\ConversationMaster;
 use XF\Entity\ConversationRecipient;
+use XF\Mvc\Entity\AbstractCollection;
 use XF\Mvc\ParameterBag;
 use XF\Finder\ConversationRecipientFinder;
 use XF\Repository\AttachmentRepository;
@@ -11,6 +14,52 @@ use HappyBoard\ConvoPlus\XF\PrunePrivacy;
 
 class ConversationController extends XFCP_ConversationController
 {
+	/** Max replies listed for one message (oldest first), as for posts. */
+	public const HB_REPLIES_LIMIT = 100;
+
+	/** direct-messages/replies/{id}/replies: core names messages "replies" in the URL. */
+	public function actionRepliesReplies(ParameterBag $params)
+	{
+		return $this->rerouteController(self::class, 'messages/replies', $params);
+	}
+
+	public function actionMessagesReplies(ParameterBag $params)
+	{
+		$message = $this->assertViewableMessage($params->message_id);
+
+		/** @var MessageReply $replyRepo */
+		$replyRepo = $this->repository('HappyBoard\ConvoPlus:MessageReply');
+		$limit = self::HB_REPLIES_LIMIT;
+		$replies = $replyRepo->findRepliesToMessage($message)->fetch($limit + 1);
+
+		return $this->view('HappyBoard\ConvoPlus:Conversation\MessageReplies', 'hb_convo_message_replies', [
+			'message' => $message,
+			'conversation' => $message->Conversation,
+			'replies' => $replies->slice(0, $limit),
+			'hasMore' => $replies->count() > $limit,
+			'limit' => $limit,
+		]);
+	}
+
+	/** Conversation pages and new-message responses end here, so check their messages for replies together. */
+	public function view($viewClass = '', $templateName = '', array $params = [])
+	{
+		$conversation = $params['conversation'] ?? null;
+		$messages = $params['messages'] ?? null;
+		if ($conversation instanceof ConversationMaster && $messages instanceof AbstractCollection && $messages->count())
+		{
+			/** @var MessageReply $replyRepo */
+			$replyRepo = $this->repository('HappyBoard\ConvoPlus:MessageReply');
+			$withReplies = $replyRepo->getMessagesWithReplies($conversation, $messages->keys());
+			foreach ($messages AS $messageId => $message)
+			{
+				$message->setHbHasReplies(isset($withReplies[$messageId]));
+			}
+		}
+
+		return parent::view($viewClass, $templateName, $params);
+	}
+
 	protected function assertViewableUserConversation($conversationId, array $extraWith = [])
 	{
 		if (PrunePrivacy::pendingUserConversation((int)$conversationId, \XF::visitor()->user_id))

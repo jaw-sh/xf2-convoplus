@@ -4,12 +4,13 @@ This file provides guidance to Claude Code (claude.ai/code) when working in the 
 
 ## What This Is
 
-`HappyBoard/ConvoPlus` is a XenForo add-on titled "Convo+ by HappyBoard", version 2.4.0.
+`HappyBoard/ConvoPlus` is a XenForo add-on titled "Convo+ by HappyBoard", version 2.6.0.
 
 ## Directory Map
 
 - `Cli/` - XenForo CLI command classes.
 - `Cron/` - scheduled tasks registered by the add-on.
+- `Repository/MessageReply.php` - "View replies" index (`xf_hb_convo_message_reply`). Kept separate from Misc's post replies; same-conversation quotes only. `xf-hb:build-convo-replies` indexes old messages.
 - `Notifier/` - notification dispatchers.
 - `XF/` - class extensions for XenForo core classes.
 - `_data/` - exported XenForo metadata XML; this is the portable source of truth for add-on configuration.

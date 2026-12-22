@@ -89,4 +89,8 @@ Quotes your message in a direct message]]></phrase>
   <phrase title="hb_convo_prune_cannot_release_hold" version_id="11" version_string="2.5.1"><![CDATA[This hold cannot be released. Review its current legal or report holds and prune stamp.]]></phrase>
   <phrase title="hb_convo_prune_preservation_hold" version_id="12" version_string="2.5.2"><![CDATA[Preservation hold]]></phrase>
   <phrase title="hb_convo_prune_pending_deletion" version_id="13" version_string="2.5.3"><![CDATA[Pending deletion]]></phrase>
+  <phrase title="hb_convo_no_replies" version_id="16" version_string="2.6.0"><![CDATA[No replies to this message.]]></phrase>
+  <phrase title="hb_convo_replies_limited_x" version_id="16" version_string="2.6.0"><![CDATA[Showing the first {count} replies.]]></phrase>
+  <phrase title="hb_convo_replies_to_message_by_x" version_id="16" version_string="2.6.0"><![CDATA[Replies to message by {name}]]></phrase>
+  <phrase title="hb_convo_view_replies" version_id="16" version_string="2.6.0"><![CDATA[View replies]]></phrase>
 </phrases>

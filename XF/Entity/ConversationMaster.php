@@ -82,6 +82,13 @@ class ConversationMaster extends XFCP_ConversationMaster
         return !$this->isAutoPruned() && ($this->user_id === $visitor->user_id || $visitor->is_staff);
     }
 
+    protected function _postDelete()
+    {
+        parent::_postDelete();
+
+        $this->repository('HappyBoard\\ConvoPlus:MessageReply')->removeForConversation($this->conversation_id);
+    }
+
     public static function getStructure(Structure $structure)
     {
         $structure = parent::getStructure($structure);

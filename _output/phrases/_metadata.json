@@ -89,6 +89,12 @@
         "version_string": "2.5.0",
         "hash": "c69796fa5145161fe676d68bf3b8ae3f"
     },
+    "hb_convo_no_replies.txt": {
+        "global_cache": false,
+        "version_id": 16,
+        "version_string": "2.6.0",
+        "hash": "a15e792be1a62221a10bda5e812fd5c2"
+    },
     "hb_convo_please_confirm_that_you_want_to_force_join.txt": {
         "global_cache": false,
         "version_id": 8,
@@ -412,6 +418,24 @@
         "version_id": 11,
         "version_string": "2.5.1",
         "hash": "106977c5626f671067cfbe528a1328d1"
+    },
+    "hb_convo_replies_limited_x.txt": {
+        "global_cache": false,
+        "version_id": 16,
+        "version_string": "2.6.0",
+        "hash": "8f822bcc2db61a93418195190294aeb7"
+    },
+    "hb_convo_replies_to_message_by_x.txt": {
+        "global_cache": false,
+        "version_id": 16,
+        "version_string": "2.6.0",
+        "hash": "775a784ddcf725c3b95c45445d6286ad"
+    },
+    "hb_convo_view_replies.txt": {
+        "global_cache": false,
+        "version_id": 16,
+        "version_string": "2.6.0",
+        "hash": "44f04d3f02f0e0ccad20c86df337c675"
     },
     "hb_direct_message_awake.txt": {
         "global_cache": false,

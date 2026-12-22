@@ -26,6 +26,7 @@ class Setup extends AbstractSetup
         });
 
         $this->installPruning();
+        $this->createMessageReplyTable();
     }
 
     public function upgrade(array $stepParams = [])
@@ -51,6 +52,28 @@ class Setup extends AbstractSetup
             $this->installPruning();
             $this->convertFutureClocksToExemptions();
         }
+
+        if ($this->addOn->version_id < 16)
+        {
+            // Existing messages are indexed by xf-hb:build-convo-replies.
+            $this->createMessageReplyTable();
+        }
+    }
+
+    protected function createMessageReplyTable()
+    {
+        if ($this->schemaManager()->tableExists('xf_hb_convo_message_reply'))
+        {
+            return;
+        }
+        $this->schemaManager()->createTable('xf_hb_convo_message_reply', function (Create $table) {
+            $table->addColumn('message_id', 'int')->unsigned();
+            $table->addColumn('reply_message_id', 'int')->unsigned();
+            $table->addColumn('conversation_id', 'int')->unsigned();
+            $table->addPrimaryKey(['message_id', 'reply_message_id']);
+            $table->addKey('reply_message_id');
+            $table->addKey('conversation_id');
+        });
     }
 
     /**
@@ -98,6 +121,7 @@ class Setup extends AbstractSetup
                 throw new \RuntimeException('Conversation auto-prune is busy. Retry uninstall.');
             }
         }
+        $schema->dropTable('xf_hb_convo_message_reply');
         $this->schemaManager()->alterTable('xf_conversation_message', function (Alter $table) {
             $table->dropColumns([
                 'hb_system_message',
