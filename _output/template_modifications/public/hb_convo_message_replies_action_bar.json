@@ -1,9 +1,9 @@
 {
     "template": "conversation_message_macros",
-    "description": "Adds a View replies link to direct messages.",
+    "description": "Adds a View replies link to direct messages, last in the action bar as on posts.",
     "execution_order": 10,
     "enabled": true,
-    "action": "str_replace",
-    "find": "<xf:if is=\"$message.canReport()\">",
-    "replace": "<xf:if is=\"$message.hasHbReplies()\">\n\t\t\t\t\t\t\t\t\t\t\t\t\t<a href=\"{{ link('direct-messages/replies/replies', $message) }}\"\n\t\t\t\t\t\t\t\t\t\t\t\t\t\tclass=\"actionBar-action actionBar-action--replies\"\n\t\t\t\t\t\t\t\t\t\t\t\t\t\tdata-xf-click=\"overlay\" data-cache=\"false\">{{ phrase('hb_convo_view_replies') }}</a>\n\t\t\t\t\t\t\t\t\t\t\t\t</xf:if>\n\n\t\t\t\t\t\t\t\t\t\t\t\t$0"
+    "action": "preg_replace",
+    "find": "#<xf:if is=\"\\$xf\\.visitor\\.canViewIps\\(\\) && \\$message\\.ip_id\">.*?</xf:if>#s",
+    "replace": "$0\n\n\t\t\t\t\t\t\t\t\t\t\t\t<xf:if is=\"$message.hasHbReplies()\">\n\t\t\t\t\t\t\t\t\t\t\t\t\t<a href=\"{{ link('direct-messages/replies/replies', $message) }}\"\n\t\t\t\t\t\t\t\t\t\t\t\t\t\tclass=\"actionBar-action actionBar-action--replies\"\n\t\t\t\t\t\t\t\t\t\t\t\t\t\tdata-xf-click=\"overlay\" data-cache=\"false\">{{ phrase('hb_convo_view_replies') }}</a>\n\t\t\t\t\t\t\t\t\t\t\t\t</xf:if>"
 }
