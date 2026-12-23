@@ -26,18 +26,38 @@ class MessageReply extends Repository
         return array_values(array_unique(array_map('intval', $matches[1])));
     }
 
-    /** Re-indexes what one saved message quotes. */
+    /**
+     * Re-indexes what one saved message quotes. Runs in the transaction that
+     * saves the message, so it writes only the differences: deleting by
+     * reply_message_id when there is nothing to delete locks the gap where other
+     * new messages have to insert their rows, and two such edits deadlock.
+     */
     public function rebuildForMessage(ConversationMessage $message, bool $isNew = false): void
     {
-        if (!$isNew)
-        {
-            $this->db()->delete('xf_hb_convo_message_reply', 'reply_message_id = ?', $message->message_id);
-        }
-        $this->indexMessages([[
+        $db = $this->db();
+        $rows = $this->getReplyRows([[
             'message_id' => $message->message_id,
             'conversation_id' => $message->conversation_id,
             'message' => $message->message,
         ]]);
+
+        if (!$isNew)
+        {
+            $rows = array_column($rows, null, 'message_id');
+            $indexedIds = $db->fetchAllColumn('SELECT message_id FROM xf_hb_convo_message_reply
+                WHERE reply_message_id = ? ORDER BY message_id', $message->message_id);
+            foreach ($indexedIds AS $id)
+            {
+                if (!isset($rows[$id]))
+                {
+                    // The full primary key locks the row and no gap.
+                    $db->delete('xf_hb_convo_message_reply', 'message_id = ? AND reply_message_id = ?', [$id, $message->message_id]);
+                }
+                unset($rows[$id]);
+            }
+        }
+
+        $this->insertReplyRows($rows);
     }
 
     /**
@@ -47,6 +67,28 @@ class MessageReply extends Repository
      * @return int the number of references found
      */
     public function indexMessages(array $messages): int
+    {
+        $rows = $this->getReplyRows($messages);
+        $this->insertReplyRows($rows);
+
+        return count($rows);
+    }
+
+    protected function insertReplyRows(array $rows): void
+    {
+        if ($rows)
+        {
+            // In primary key order, so that writers of several rows lock them in the same order.
+            usort($rows, fn (array $a, array $b): int => [$a['message_id'], $a['reply_message_id']] <=> [$b['message_id'], $b['reply_message_id']]);
+            $this->db()->insertBulk('xf_hb_convo_message_reply', $rows, false, 'conversation_id = VALUES(conversation_id)');
+        }
+    }
+
+    /**
+     * @param array<array{message_id: int, conversation_id: int, message: string}> $messages
+     * @return array<array{message_id: int, reply_message_id: int, conversation_id: int}>
+     */
+    protected function getReplyRows(array $messages): array
     {
         $quotedIds = [];
         foreach ($messages AS $key => $message)
@@ -59,7 +101,7 @@ class MessageReply extends Repository
         }
         if (!$quotedIds)
         {
-            return 0;
+            return [];
         }
 
         $db = $this->db();
@@ -82,12 +124,8 @@ class MessageReply extends Repository
                 }
             }
         }
-        if ($rows)
-        {
-            $db->insertBulk('xf_hb_convo_message_reply', $rows, false, 'conversation_id = VALUES(conversation_id)');
-        }
 
-        return count($rows);
+        return $rows;
     }
 
     public function removeForMessage(int $messageId): void

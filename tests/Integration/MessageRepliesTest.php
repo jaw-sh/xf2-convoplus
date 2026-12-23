@@ -107,6 +107,39 @@ final class MessageRepliesTest extends IntegrationTestCase
         self::assertFalse($this->message($second)->hasHbReplies());
     }
 
+    /** Otherwise two members editing messages at the same time deadlock, and one edit fails. */
+    public function testAnEditDoesNotLockOutOtherMessages(): void
+    {
+        $first = $this->dm['message_id'];
+        $class = get_class(\XF::db());
+        $other = new $class(\XF::app()->config('db'), true);
+        $other->query('SET SESSION innodb_lock_wait_timeout = 1');
+
+        try
+        {
+            foreach (['no quote' => [], self::quote($first) => [$first]] AS $text => $quoted)
+            {
+                $id = $this->send($this->dm, $text);
+                $message = $this->message($id);
+                $message->message = $text . ', edited';
+                $message->save();
+                self::assertSame($quoted, array_values(array_intersect_key($this->rows(), [$id => true])));
+
+                // Still in the transaction of the edit: the next message can be indexed.
+                $other->beginTransaction();
+                $other->insert('xf_hb_convo_message_reply', [
+                    'message_id' => $first, 'reply_message_id' => $id + 1, 'conversation_id' => $this->dm['conversation_id'],
+                ]);
+                $other->rollback();
+            }
+        }
+        finally
+        {
+            $other->rollbackAll();
+            $other->closeConnection();
+        }
+    }
+
     public function testQuotingAnotherConversationRevealsNothing(): void
     {
         $other = $this->fixture->conversation([$this->bob], ['conversation_open' => 1]);
