@@ -11,6 +11,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working in the 
 - `Cli/` - XenForo CLI command classes.
 - `Cron/` - scheduled tasks registered by the add-on.
 - `Repository/MessageReply.php` - "View replies" index (`xf_hb_convo_message_reply`). Kept separate from Misc's post replies; same-conversation quotes only. `xf-hb:build-convo-replies` indexes old messages.
+- `XF/Pub/Controller/ConversationController.php` - `actionView()` redirects a page without visible messages to the last page that has some, or answers 404 when there are none; core crashes there. It must use the repository's finder, which NCMEC filters. Replaces a lost core patch.
 - `Notifier/` - notification dispatchers.
 - `XF/` - class extensions for XenForo core classes.
 - `_data/` - exported XenForo metadata XML; this is the portable source of truth for add-on configuration.

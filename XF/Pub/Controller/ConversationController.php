@@ -96,7 +96,7 @@ class ConversationController extends XFCP_ConversationController
 			return $this->notFound();
 		}
 
-		$page = max(1, $this->filterPage());
+		$page = $this->filterPage($params->page);
 		$perPage = max(1, (int)$this->options()->messagesPerPage);
 
 		$userConv = $this->assertViewableUserConversation($conversationId);
@@ -136,8 +136,15 @@ class ConversationController extends XFCP_ConversationController
 		{
 			/** @var \HappyBoard\ConvoPlus\XF\Repository\Conversation $conversationRepo */
 			$conversationRepo = $this->repository('XF:Conversation');
-			$stats = $conversationRepo->rebuildConversationMessageStats($conversation);
-			$lastPage = max(1, (int)($stats['lastPage'] ?? 1));
+			$conversationRepo->rebuildConversationMessageStats($conversation);
+
+			// The stats include messages that add-ons hide, so count what this page can show.
+			$visible = $this->getConversationMessageRepo()->findMessagesForConversationView($conversation)->total();
+			if (!$visible)
+			{
+				return $this->notFound(\XF::phrase('requested_direct_message_not_found'));
+			}
+			$lastPage = (int)ceil($visible / $perPage);
 
 			$linkParams = $lastPage > 1 ? ['page' => $lastPage] : [];
 			return $this->redirect($this->buildLink('direct-messages', $conversation, $linkParams));
@@ -148,15 +155,17 @@ class ConversationController extends XFCP_ConversationController
 
 	protected function doesConversationPageHaveMessages(\XF\Entity\ConversationMaster $conversation, int $page, int $perPage): bool
 	{
-		$offset = ($page - 1) * $perPage;
-		$messageFinder = $this->finder('XF:ConversationMessage');
-		$messageFinder
-			->where('conversation_id', $conversation->conversation_id)
-			->order('message_date')
-			->limit(1, $offset);
+		if ($page > intdiv(PHP_INT_MAX, $perPage))
+		{
+			return false; // the offset would overflow
+		}
 
-		// Only the ID, so the index answers this without reading every skipped message.
-		return (bool)$messageFinder->fetchColumns('message_id');
+		// The finder core shows the page with, so messages hidden by other add-ons do not count.
+		$messageFinder = $this->getConversationMessageRepo()->findMessagesForConversationView($conversation);
+		$messageFinder->limit(1, ($page - 1) * $perPage);
+
+		// Only the ID and no joins, so the index answers this without reading every skipped message.
+		return (bool)$messageFinder->fetchRaw(['forDeferred' => true]);
 	}
 
 	/**
