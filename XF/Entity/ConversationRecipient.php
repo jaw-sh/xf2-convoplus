@@ -7,6 +7,49 @@ use XF\Mvc\Entity\Structure;
 
 class ConversationRecipient extends XFCP_ConversationRecipient
 {
+	protected function _saveToSource()
+	{
+		if ($this->isUpdate() && $this->isStateChanged('recipient_state', 'active') && $this->db()->inTransaction())
+		{
+			$this->lockHbRows();
+		}
+
+		return parent::_saveToSource();
+	}
+
+	/**
+	 * Leaving, being kicked and coming back change the member's own rows after reading others.
+	 * MariaDB refuses that with error 1020 when one of them changed in between (a new alert is
+	 * enough), so they are locked before the first plain read, in the order of a reply
+	 * (HappyBoard/Misc, Service\Conversation\ReplierService). Keep plain reads out of here.
+	 */
+	protected function lockHbRows(): void
+	{
+		$db = $this->db();
+		$ids = [$this->conversation_id, $this->user_id];
+
+		// Also makes two last members leave one after the other: the second one deletes the message.
+		$db->fetchOne('SELECT conversation_id FROM xf_conversation_master WHERE conversation_id = ? FOR UPDATE', $this->conversation_id);
+		$db->fetchOne('SELECT user_id FROM xf_conversation_recipient WHERE conversation_id = ? AND user_id = ? FOR UPDATE', $ids);
+		// Without a row this would lock the space where another member's row may have to go.
+		$unread = $this->getExistingValue('recipient_state') === 'active'
+			? $db->fetchOne('SELECT is_unread FROM xf_conversation_user WHERE conversation_id = ? AND owner_user_id = ? FOR UPDATE', $ids)
+			: false;
+		$count = $db->fetchOne('SELECT conversations_unread FROM xf_user WHERE user_id = ? FOR UPDATE', $this->user_id);
+
+		// Core works out the new counter from what is loaded, which may be older than the locks.
+		$list = $this->em()->findCached('XF:ConversationUser', $ids);
+		if ($list && $unread !== false)
+		{
+			$list->setAsSaved('is_unread', $unread);
+		}
+		$user = $this->em()->findCached('XF:User', $this->user_id);
+		if ($user && $count !== false)
+		{
+			$user->setAsSaved('conversations_unread', $count);
+		}
+	}
+
 	public function canKick(&$error = null)
 	{
 		$visitor = \XF::visitor();
