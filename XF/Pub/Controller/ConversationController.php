@@ -3,6 +3,7 @@
 namespace HappyBoard\ConvoPlus\XF\Pub\Controller;
 
 use HappyBoard\ConvoPlus\Repository\MessageReply;
+use XF\ControllerPlugin\BookmarkPlugin;
 use XF\Entity\ConversationMaster;
 use XF\Entity\ConversationRecipient;
 use XF\Mvc\Entity\AbstractCollection;
@@ -39,6 +40,21 @@ class ConversationController extends XFCP_ConversationController
 			'hasMore' => $replies->count() > $limit,
 			'limit' => $limit,
 		]);
+	}
+
+	public function actionRepliesBookmark(ParameterBag $params)
+	{
+		return $this->rerouteController(self::class, 'messages/bookmark', $params);
+	}
+
+	public function actionMessagesBookmark(ParameterBag $params)
+	{
+		$message = $this->assertViewableMessage($params->message_id);
+
+		return $this->plugin(BookmarkPlugin::class)->actionBookmark(
+			$message,
+			$this->buildLink('direct-messages/replies/bookmark', $message)
+		);
 	}
 
 	/** Conversation pages and new-message responses end here, so check their messages for replies together. */

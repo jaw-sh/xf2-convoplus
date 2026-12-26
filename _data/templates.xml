@@ -444,4 +444,5 @@
 	</div>
 </div>
 ]]></template>
+  <template type="public" title="bookmark_item_conversation_message" version_id="20" version_string="2.7.0"><![CDATA[{{ snippet($content.message, max_length($bookmark, 'message'), {'stripQuote': true}) }}]]></template>
 </templates>

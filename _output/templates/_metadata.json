@@ -39,6 +39,11 @@
         "version_string": "2.0.0",
         "hash": "dafd0fd7099bf03a3b6ccdb904c20bc9"
     },
+    "public/bookmark_item_conversation_message.html": {
+        "version_id": 20,
+        "version_string": "2.7.0",
+        "hash": "37b8c14ee281b7035e7fef9e24916ff6"
+    },
     "public/hb_conversation_sleep.html": {
         "version_id": 2,
         "version_string": "2.0.0",

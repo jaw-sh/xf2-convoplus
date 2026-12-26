@@ -4,6 +4,7 @@ namespace HappyBoard\ConvoPlus\XF\Entity;
 
 use XF\Mvc\Entity\Entity;
 use XF\Mvc\Entity\Structure;
+use XF\Repository\BookmarkRepository;
 
 class ConversationMaster extends XFCP_ConversationMaster
 {
@@ -84,7 +85,16 @@ class ConversationMaster extends XFCP_ConversationMaster
 
     protected function _postDelete()
     {
+        // Core deletes the messages in bulk, so nothing is called for each of them.
+        $messageIds = $this->message_ids;
+
         parent::_postDelete();
+
+        $bookmarkRepo = $this->repository(BookmarkRepository::class);
+        foreach (array_chunk($messageIds, 1000) AS $ids)
+        {
+            $bookmarkRepo->fastDeleteBookmarksForContent('conversation_message', $ids);
+        }
 
         $this->repository('HappyBoard\\ConvoPlus:MessageReply')->removeForConversation($this->conversation_id);
     }

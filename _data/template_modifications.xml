@@ -51,6 +51,21 @@ $0]]></replace>
 														data-xf-click="overlay" data-cache="false">{{ phrase('hb_convo_view_replies') }}</a>
 												</xf:if>]]></replace>
   </modification>
+  <modification type="public" template="conversation_message_macros" modification_key="hb_convo_message_bookmark" description="Adds the bookmark link to direct messages, in the same place as on posts." execution_order="10" enabled="1" action="str_replace">
+    <find><![CDATA[<xf:if is="$position">]]></find>
+    <replace><![CDATA[<xf:if contentcheck="true">
+									<li>
+										<xf:contentcheck>
+											<xf:macro id="bookmark_macros::link"
+												arg-content="{$message}"
+												arg-class="message-attribution-gadget bookmarkLink--highlightable"
+												arg-confirmUrl="{{ link('direct-messages/replies/bookmark', $message) }}"
+												arg-showText="{{ false }}" />
+										</xf:contentcheck>
+									</li>
+								</xf:if>
+								$0]]></replace>
+  </modification>
   <modification type="public" template="conversation_message_macros" modification_key="hb_convo_message_header_list" description="Makes the right side of a message header a list, as on posts, so that other modifications can add items." execution_order="5" enabled="1" action="preg_replace">
     <find><![CDATA[#<span class="message-attribution-opposite">\s*(<xf:if is="\$message\.isUnread\(\$lastRead\)">)\s*(<span class="message-newIndicator">.*?</span>)\s*</xf:if>\s*<xf:if is="\$position">(.*?)</xf:if>\s*</span>#s]]></find>
     <replace><![CDATA[<ul class="message-attribution-opposite message-attribution-opposite--list">

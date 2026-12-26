@@ -1,5 +1,8 @@
 {
     "conversation-moderator_log_handler_class.json": {
         "hash": "66c38e6bb5a0c4bfef539c8025fea987"
+    },
+    "conversation_message-bookmark_handler_class.json": {
+        "hash": "9292eb6568fbe1a6a21682177c592f5f"
     }
 }

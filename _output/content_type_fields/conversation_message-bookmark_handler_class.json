@@ -1,0 +1,5 @@
+{
+    "content_type": "conversation_message",
+    "field_name": "bookmark_handler_class",
+    "field_value": "HappyBoard\\ConvoPlus\\Bookmark\\ConversationMessageHandler"
+}

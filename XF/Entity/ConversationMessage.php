@@ -3,11 +3,14 @@
 namespace HappyBoard\ConvoPlus\XF\Entity;
 
 use HappyBoard\ConvoPlus\Repository\MessageReply;
+use XF\Entity\BookmarkTrait;
 use XF\Mvc\Entity\Entity;
 use XF\Mvc\Entity\Structure;
 
 class ConversationMessage extends XFCP_ConversationMessage
 {
+    use BookmarkTrait;
+
     /** Set for a whole page at once by the controller; null when nobody asked yet. */
     protected ?bool $hbHasReplies = null;
 
@@ -33,6 +36,11 @@ class ConversationMessage extends XFCP_ConversationMessage
         return $this->repository('HappyBoard\ConvoPlus:MessageReply');
     }
 
+    protected function canBookmarkContent(&$error = null)
+    {
+        return $this->canView($error);
+    }
+
     protected function _postSave()
     {
         parent::_postSave();
@@ -48,6 +56,7 @@ class ConversationMessage extends XFCP_ConversationMessage
         parent::_postDelete();
 
         $this->getHbReplyRepo()->removeForMessage($this->message_id);
+        $this->_postDeleteBookmarks();
     }
 
     public function canEdit(&$error = null)
@@ -74,6 +83,14 @@ class ConversationMessage extends XFCP_ConversationMessage
         $structure = parent::getStructure($structure);
 
         $structure->columns['hb_system_message'] = ['type' => Entity::UINT, 'default' => 0];
+
+        static::addBookmarkableStructureElements($structure);
+        // Joined to the page's own query, as on posts, instead of one query per message.
+        $structure->withAliases['full'][] = function ()
+        {
+            $userId = \XF::visitor()->user_id;
+            return $userId ? 'Bookmarks|' . $userId : null;
+        };
 
         return $structure;
     }

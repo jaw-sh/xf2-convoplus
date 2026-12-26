@@ -1,0 +1,9 @@
+{
+    "template": "conversation_message_macros",
+    "description": "Adds the bookmark link to direct messages, in the same place as on posts.",
+    "execution_order": 10,
+    "enabled": true,
+    "action": "str_replace",
+    "find": "<xf:if is=\"$position\">",
+    "replace": "<xf:if contentcheck=\"true\">\n\t\t\t\t\t\t\t\t\t<li>\n\t\t\t\t\t\t\t\t\t\t<xf:contentcheck>\n\t\t\t\t\t\t\t\t\t\t\t<xf:macro id=\"bookmark_macros::link\"\n\t\t\t\t\t\t\t\t\t\t\t\targ-content=\"{$message}\"\n\t\t\t\t\t\t\t\t\t\t\t\targ-class=\"message-attribution-gadget bookmarkLink--highlightable\"\n\t\t\t\t\t\t\t\t\t\t\t\targ-confirmUrl=\"{{ link('direct-messages/replies/bookmark', $message) }}\"\n\t\t\t\t\t\t\t\t\t\t\t\targ-showText=\"{{ false }}\" />\n\t\t\t\t\t\t\t\t\t\t</xf:contentcheck>\n\t\t\t\t\t\t\t\t\t</li>\n\t\t\t\t\t\t\t\t</xf:if>\n\t\t\t\t\t\t\t\t$0"
+}
