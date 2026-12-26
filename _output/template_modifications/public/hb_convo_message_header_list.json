@@ -1,0 +1,9 @@
+{
+    "template": "conversation_message_macros",
+    "description": "Makes the right side of a message header a list, as on posts, so that other modifications can add items.",
+    "execution_order": 5,
+    "enabled": true,
+    "action": "preg_replace",
+    "find": "#<span class=\"message-attribution-opposite\">\\s*(<xf:if is=\"\\$message\\.isUnread\\(\\$lastRead\\)\">)\\s*(<span class=\"message-newIndicator\">.*?</span>)\\s*</xf:if>\\s*<xf:if is=\"\\$position\">(.*?)</xf:if>\\s*</span>#s",
+    "replace": "<ul class=\"message-attribution-opposite message-attribution-opposite--list\">\n\t\t\t\t\t\t\t\t$1\n\t\t\t\t\t\t\t\t\t<li>$2</li>\n\t\t\t\t\t\t\t\t</xf:if>\n\t\t\t\t\t\t\t\t<xf:if is=\"$position\"><li>$3</li></xf:if>\n\t\t\t\t\t\t\t</ul>"
+}

@@ -51,4 +51,13 @@ $0]]></replace>
 														data-xf-click="overlay" data-cache="false">{{ phrase('hb_convo_view_replies') }}</a>
 												</xf:if>]]></replace>
   </modification>
+  <modification type="public" template="conversation_message_macros" modification_key="hb_convo_message_header_list" description="Makes the right side of a message header a list, as on posts, so that other modifications can add items." execution_order="5" enabled="1" action="preg_replace">
+    <find><![CDATA[#<span class="message-attribution-opposite">\s*(<xf:if is="\$message\.isUnread\(\$lastRead\)">)\s*(<span class="message-newIndicator">.*?</span>)\s*</xf:if>\s*<xf:if is="\$position">(.*?)</xf:if>\s*</span>#s]]></find>
+    <replace><![CDATA[<ul class="message-attribution-opposite message-attribution-opposite--list">
+								$1
+									<li>$2</li>
+								</xf:if>
+								<xf:if is="$position"><li>$3</li></xf:if>
+							</ul>]]></replace>
+  </modification>
 </template_modifications>

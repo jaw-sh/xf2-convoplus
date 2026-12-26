@@ -14,6 +14,9 @@
     "public/hb_convo_conversations_popup.json": {
         "hash": "567df2e34a7c4c406b203800ea078e78"
     },
+    "public/hb_convo_message_header_list.json": {
+        "hash": "070dc8f39bf7d5bc03fc92ff1bb83f5c"
+    },
     "public/hb_convo_message_replies_action_bar.json": {
         "hash": "8402144e35fd417fa5ded7c8b303f7f0"
     },
