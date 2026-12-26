@@ -104,7 +104,7 @@ class ConversationMessage extends XFCP_ConversationMessage
     {
         if ($this->Conversation && $this->Conversation->isAutoPruned())
         {
-            $error = \XF::phraseDeferred('hb_prune_conversation_gone', ['id' => $this->conversation_id]);
+            $error = $this->Conversation->getHbPrunedError();
             return false;
         }
         return parent::canEdit($error);

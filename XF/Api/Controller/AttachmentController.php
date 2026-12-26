@@ -14,6 +14,10 @@ class AttachmentController extends XFCP_AttachmentController
             ? PrunePrivacy::pendingAttachmentConversation((int)$id) : 0;
         if ($conversationId)
         {
+            if (\XF::isApiCheckingPermissions() && !PrunePrivacy::mayKnowOf($conversationId, \XF::visitor()->user_id))
+            {
+                return parent::assertViewableAttachment(0, $with);
+            }
             throw $this->exception($this->error(\XF::phrase('hb_prune_conversation_gone', [
                 'id' => $conversationId,
             ]), 410));

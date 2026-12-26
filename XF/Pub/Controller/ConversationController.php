@@ -162,6 +162,11 @@ class ConversationController extends XFCP_ConversationController
 		$conversationId = PrunePrivacy::pendingMessageConversation((int)$messageId);
 		if ($conversationId)
 		{
+			if (!PrunePrivacy::mayKnowOf($conversationId, \XF::visitor()->user_id))
+			{
+				// No message has ID 0, so this is the answer for a message that does not exist.
+				return parent::assertViewableMessage(0, $extraWith);
+			}
 			throw $this->exception($this->error(\XF::phrase('hb_prune_conversation_gone', [
 				'id' => $conversationId,
 			]), 410));

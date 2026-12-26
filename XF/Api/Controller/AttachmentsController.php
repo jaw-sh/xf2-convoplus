@@ -2,6 +2,7 @@
 
 namespace HappyBoard\ConvoPlus\XF\Api\Controller;
 
+use HappyBoard\ConvoPlus\XF\PrunePrivacy;
 use XF\Mvc\ParameterBag;
 
 class AttachmentsController extends XFCP_AttachmentsController
@@ -29,6 +30,10 @@ class AttachmentsController extends XFCP_AttachmentsController
         }
         if ($conversation && $conversation->isAutoPruned())
         {
+            if (\XF::isApiCheckingPermissions() && !PrunePrivacy::mayKnowOf($conversation->conversation_id, \XF::visitor()->user_id))
+            {
+                return; // core refuses it, with the same words as for a conversation that does not exist
+            }
             throw $this->exception($this->error(\XF::phrase('hb_prune_conversation_gone', [
                 'id' => $conversation->conversation_id,
             ]), 410));

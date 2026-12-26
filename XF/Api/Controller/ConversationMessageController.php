@@ -12,6 +12,10 @@ class ConversationMessageController extends XFCP_ConversationMessageController
         $conversationId = PrunePrivacy::pendingMessageConversation((int)$id);
         if ($conversationId)
         {
+            if (\XF::isApiCheckingPermissions() && !PrunePrivacy::mayKnowOf($conversationId, \XF::visitor()->user_id))
+            {
+                return parent::assertViewableMessage(0, $with);
+            }
             throw $this->exception($this->error(\XF::phrase('hb_prune_conversation_gone', [
                 'id' => $conversationId,
             ]), 410));

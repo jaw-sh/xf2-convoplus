@@ -2,6 +2,7 @@
 
 namespace HappyBoard\ConvoPlus\XF\Entity;
 
+use HappyBoard\ConvoPlus\XF\PrunePrivacy;
 use XF\Mvc\Entity\Entity;
 use XF\Mvc\Entity\Structure;
 use XF\Repository\BookmarkRepository;
@@ -40,11 +41,19 @@ class ConversationMaster extends XFCP_ConversationMaster
         return $this->hb_pruned_date > 0;
     }
 
+    /** Why a pruned conversation cannot be used. Null for those who may not know that it existed. */
+    public function getHbPrunedError()
+    {
+        return PrunePrivacy::mayKnowOf($this->conversation_id, \XF::visitor()->user_id)
+            ? \XF::phraseDeferred('hb_prune_conversation_gone', ['id' => $this->conversation_id])
+            : null;
+    }
+
     public function canView(&$error = null)
     {
         if ($this->isAutoPruned())
         {
-            $error = \XF::phraseDeferred('hb_prune_conversation_gone', ['id' => $this->conversation_id]);
+            $error = $this->getHbPrunedError();
             return false;
         }
         return parent::canView($error);

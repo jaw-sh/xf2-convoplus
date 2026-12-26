@@ -17,6 +17,22 @@ final class PrunePrivacy
         ', [$id, $userId]);
     }
 
+    /**
+     * Whether to tell the member that a conversation was pruned. Only those who took part may
+     * learn that it existed, also after they left or were kicked. For anybody else, callers
+     * answer as for an ID that does not exist.
+     *
+     * A member who ignores the sender gets a recipient row, but never sees the invitation.
+     */
+    public static function mayKnowOf(int $conversationId, int $userId): bool
+    {
+        return $userId && \XF::db()->fetchOne("
+            SELECT 1 FROM xf_conversation_recipient
+            WHERE conversation_id = ? AND user_id = ?
+                AND (recipient_state <> 'deleted_ignored' OR last_read_date > 0 OR hb_kicked_by > 0)
+        ", [$conversationId, $userId]);
+    }
+
     public static function pendingMessageConversation(int $id): int
     {
         return (int)\XF::db()->fetchOne('

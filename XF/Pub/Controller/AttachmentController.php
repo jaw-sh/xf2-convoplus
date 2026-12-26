@@ -15,6 +15,11 @@ class AttachmentController extends XFCP_AttachmentController
             ? PrunePrivacy::pendingAttachmentConversation((int)$params->attachment_id) : 0;
         if ($conversationId)
         {
+            if (!PrunePrivacy::mayKnowOf($conversationId, \XF::visitor()->user_id))
+            {
+                // No attachment has ID 0, so this is the answer for one that does not exist.
+                return parent::actionIndex(new ParameterBag(['attachment_id' => 0]));
+            }
             return $this->error(\XF::phrase('hb_prune_conversation_gone', ['id' => $conversationId]), 410);
         }
         return parent::actionIndex($params);
