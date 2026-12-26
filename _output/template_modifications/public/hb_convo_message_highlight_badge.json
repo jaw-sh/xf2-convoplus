@@ -1,0 +1,9 @@
+{
+    "template": "conversation_message_macros",
+    "description": "Adds the highlight badge and its arrows to direct messages, in the same place as on posts.",
+    "execution_order": 9,
+    "enabled": true,
+    "action": "str_replace",
+    "find": "<xf:if is=\"$position\">",
+    "replace": "<xf:macro id=\"hb_convo_highlight_macros::badge\" arg-message=\"{$message}\" />\n\t\t\t\t\t\t\t\t$0"
+}

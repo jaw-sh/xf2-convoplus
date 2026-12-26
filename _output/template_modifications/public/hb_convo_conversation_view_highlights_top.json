@@ -1,0 +1,9 @@
+{
+    "template": "conversation_view",
+    "description": "Adds links to the nearest highlights above the messages, as in threads.",
+    "execution_order": 10,
+    "enabled": true,
+    "action": "preg_replace",
+    "find": "#<div class=\"block-outer-opposite\">\\s*<div class=\"buttonGroup\">#",
+    "replace": "$0\n\t\t\t\t<xf:macro id=\"hb_convo_highlight_macros::nav\" arg-conversation=\"{$conversation}\" arg-messages=\"{$messages}\" arg-highlights=\"{$hbHighlights}\" arg-top=\"{{ true }}\" />"
+}

@@ -2,4 +2,5 @@
 <routes>
   <route route_type="admin" route_prefix="hb-convo-prune" controller="HappyBoard\ConvoPlus:Prune" context="hbConvoPrune"/>
   <route route_type="public" route_prefix="hb-convo-exempt" controller="HappyBoard\ConvoPlus:PruneExempt"/>
+  <route route_type="public" route_prefix="direct-messages" sub_name="highlights" format=":+int&lt;conversation_id,title&gt;/highlights/:page" controller="XF:Conversation" context="conversations" action_prefix="highlights"/>
 </routes>

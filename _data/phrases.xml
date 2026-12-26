@@ -93,4 +93,8 @@ Quotes your message in a direct message]]></phrase>
   <phrase title="hb_convo_replies_limited_x" version_id="16" version_string="2.6.0"><![CDATA[Showing the first {count} replies.]]></phrase>
   <phrase title="hb_convo_replies_to_message_by_x" version_id="16" version_string="2.6.0"><![CDATA[Replies to message by {name}]]></phrase>
   <phrase title="hb_convo_view_replies" version_id="16" version_string="2.6.0"><![CDATA[View replies]]></phrase>
+  <phrase title="cron_entry.hbConvoHighlights" version_id="20" version_string="2.7.0"><![CDATA[Choose highlights of direct messages]]></phrase>
+  <phrase title="hb_convo_highlight_explain" version_id="20" version_string="2.7.0"><![CDATA[Highlighted because of its reactions.]]></phrase>
+  <phrase title="hb_convo_highlights_of_x" version_id="20" version_string="2.7.0"><![CDATA[Highlights: {title}]]></phrase>
+  <phrase title="hb_convo_view_direct_message" version_id="20" version_string="2.7.0"><![CDATA[View full direct message]]></phrase>
 </phrases>

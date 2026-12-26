@@ -27,6 +27,7 @@ class Setup extends AbstractSetup
 
         $this->installPruning();
         $this->createMessageReplyTable();
+        $this->createHighlightTables();
     }
 
     public function upgrade(array $stepParams = [])
@@ -57,6 +58,43 @@ class Setup extends AbstractSetup
         {
             // Existing messages are indexed by xf-hb:build-convo-replies.
             $this->createMessageReplyTable();
+        }
+
+        if ($this->addOn->version_id < 20)
+        {
+            $this->createHighlightTables();
+            // Existing messages, in small steps. Where it stops, the cron job goes on.
+            $this->app->jobManager()->enqueueUnique('hbConvoHighlights', 'HappyBoard\ConvoPlus:BuildMessageHighlights', [], false);
+        }
+    }
+
+    /** Two new tables; xf_conversation_message itself is not altered. */
+    protected function createHighlightTables()
+    {
+        $schema = $this->schemaManager();
+        if (!$schema->tableExists('xf_hb_convo_message_highlight'))
+        {
+            $schema->createTable('xf_hb_convo_message_highlight', function (Create $table) {
+                $table->addColumn('message_id', 'int')->unsigned();
+                $table->addColumn('conversation_id', 'int')->unsigned();
+                $table->addColumn('message_date', 'int')->unsigned();
+                $table->addPrimaryKey('message_id');
+                $table->addKey(['conversation_id', 'message_date', 'message_id'], 'conversation_order');
+            });
+        }
+        if (!$schema->tableExists('xf_hb_convo_highlight_block'))
+        {
+            $schema->createTable('xf_hb_convo_highlight_block', function (Create $table) {
+                $table->addColumn('conversation_id', 'int')->unsigned();
+                $table->addColumn('first_date', 'int')->unsigned();
+                $table->addColumn('first_message_id', 'int')->unsigned();
+                $table->addColumn('last_date', 'int')->unsigned();
+                $table->addColumn('last_message_id', 'int')->unsigned();
+                $table->addColumn('message_count', 'smallint')->unsigned();
+                $table->addColumn('is_due', 'tinyint')->unsigned()->setDefault(1);
+                $table->addPrimaryKey(['conversation_id', 'first_date', 'first_message_id']);
+                $table->addKey('is_due');
+            });
         }
     }
 
@@ -122,6 +160,8 @@ class Setup extends AbstractSetup
             }
         }
         $schema->dropTable('xf_hb_convo_message_reply');
+        $schema->dropTable('xf_hb_convo_message_highlight');
+        $schema->dropTable('xf_hb_convo_highlight_block');
         $this->schemaManager()->alterTable('xf_conversation_message', function (Alter $table) {
             $table->dropColumns([
                 'hb_system_message',

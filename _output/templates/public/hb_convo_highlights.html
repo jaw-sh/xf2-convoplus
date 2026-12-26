@@ -1,0 +1,43 @@
+<xf:title page="{$page}">{{ phrase('hb_convo_highlights_of_x', {'title': $conversation.title}) }}</xf:title>
+
+<xf:breadcrumb href="{{ link('direct-messages') }}">{{ phrase('direct_messages') }}</xf:breadcrumb>
+<xf:breadcrumb href="{{ link('direct-messages', $conversation) }}">{$conversation.title}</xf:breadcrumb>
+
+<xf:css src="message.less" />
+<xf:css src="bb_code.less" />
+
+<div class="block block--messages block--highlightsView">
+	<div class="block-outer">
+		<xf:pagenav page="{$page}" perpage="{$perPage}" total="{$total}"
+			link="direct-messages/highlights" data="{$conversation}"
+			wrapperclass="block-outer-main" />
+		<div class="block-outer-opposite">
+			<div class="buttonGroup">
+				<xf:button href="{{ link('direct-messages/unread', $conversation) }}" class="button--link">
+					{{ phrase('hb_convo_view_direct_message') }}
+				</xf:button>
+			</div>
+		</div>
+	</div>
+
+	<div class="block-container lbContainer"
+		data-xf-init="lightbox"
+		data-message-selector=".js-message"
+		data-lb-id="conversation-{$conversation.conversation_id}"
+		data-lb-universal="{$xf.options.lightBoxUniversal}">
+		<div class="block-body">
+			<xf:foreach loop="$messages" value="$message">
+				<xf:macro id="conversation_message_macros::message"
+					arg-message="{$message}" arg-conversation="{$conversation}"
+					arg-lastRead="{{ $message.message_date }}" />
+			</xf:foreach>
+		</div>
+	</div>
+
+	<div class="block-outer block-outer--after">
+		<xf:pagenav page="{$page}" perpage="{$perPage}" total="{$total}"
+			link="direct-messages/highlights" data="{$conversation}"
+			wrapperclass="block-outer-main" />
+		<xf:showignored wrapperclass="block-outer-opposite" />
+	</div>
+</div>

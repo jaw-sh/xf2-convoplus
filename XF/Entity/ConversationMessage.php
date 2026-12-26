@@ -2,6 +2,7 @@
 
 namespace HappyBoard\ConvoPlus\XF\Entity;
 
+use HappyBoard\ConvoPlus\Repository\MessageHighlight;
 use HappyBoard\ConvoPlus\Repository\MessageReply;
 use XF\Entity\BookmarkTrait;
 use XF\Mvc\Entity\Entity;
@@ -36,6 +37,41 @@ class ConversationMessage extends XFCP_ConversationMessage
         return $this->repository('HappyBoard\ConvoPlus:MessageReply');
     }
 
+    /** Set for a whole page at once by the controller, as message IDs. */
+    protected ?int $hbPreviousHighlight = null;
+    protected ?int $hbNextHighlight = null;
+
+    public function setHbPreviousHighlight(?int $messageId): void
+    {
+        $this->hbPreviousHighlight = $messageId;
+    }
+
+    public function setHbNextHighlight(?int $messageId): void
+    {
+        $this->hbNextHighlight = $messageId;
+    }
+
+    public function getHbPreviousHighlight(): ?int
+    {
+        return $this->hbPreviousHighlight;
+    }
+
+    public function getHbNextHighlight(): ?int
+    {
+        return $this->hbNextHighlight;
+    }
+
+    /** Whether the message is one of the best liked of its part of the conversation. */
+    public function isHbHighlight(): bool
+    {
+        return $this->HbHighlight && $this->getHbHighlightRepo()->isEnabled();
+    }
+
+    protected function getHbHighlightRepo(): MessageHighlight
+    {
+        return $this->repository('HappyBoard\ConvoPlus:MessageHighlight');
+    }
+
     protected function canBookmarkContent(&$error = null)
     {
         return $this->canView($error);
@@ -49,6 +85,10 @@ class ConversationMessage extends XFCP_ConversationMessage
         {
             $this->getHbReplyRepo()->rebuildForMessage($this, $this->isInsert());
         }
+        if ($this->isUpdate() && $this->isChanged('reaction_score'))
+        {
+            $this->getHbHighlightRepo()->flagMessage($this);
+        }
     }
 
     protected function _postDelete()
@@ -57,6 +97,7 @@ class ConversationMessage extends XFCP_ConversationMessage
 
         $this->getHbReplyRepo()->removeForMessage($this->message_id);
         $this->_postDeleteBookmarks();
+        $this->getHbHighlightRepo()->removeMessage($this);
     }
 
     public function canEdit(&$error = null)
@@ -83,6 +124,14 @@ class ConversationMessage extends XFCP_ConversationMessage
         $structure = parent::getStructure($structure);
 
         $structure->columns['hb_system_message'] = ['type' => Entity::UINT, 'default' => 0];
+
+        $structure->relations['HbHighlight'] = [
+            'entity' => 'HappyBoard\ConvoPlus:MessageHighlight',
+            'type' => self::TO_ONE,
+            'conditions' => 'message_id',
+            'primary' => true,
+        ];
+        $structure->withAliases['full'][] = 'HbHighlight';
 
         static::addBookmarkableStructureElements($structure);
         // Joined to the page's own query, as on posts, instead of one query per message.

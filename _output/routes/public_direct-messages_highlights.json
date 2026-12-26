@@ -1,0 +1,11 @@
+{
+    "route_type": "public",
+    "route_prefix": "direct-messages",
+    "sub_name": "highlights",
+    "format": ":+int<conversation_id,title>/highlights/:page",
+    "build_class": "",
+    "build_method": "",
+    "controller": "XF:Conversation",
+    "context": "conversations",
+    "action_prefix": "highlights"
+}

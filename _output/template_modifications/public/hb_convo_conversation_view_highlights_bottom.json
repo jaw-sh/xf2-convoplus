@@ -1,0 +1,9 @@
+{
+    "template": "conversation_view",
+    "description": "Adds links to the nearest highlights below the messages, as in threads.",
+    "execution_order": 10,
+    "enabled": true,
+    "action": "str_replace",
+    "find": "<xf:showignored wrapperclass=\"block-outer-opposite\" />",
+    "replace": "<div class=\"block-outer-opposite\">\n\t\t\t<div class=\"buttonGroup\">\n\t\t\t\t<xf:macro id=\"hb_convo_highlight_macros::nav\" arg-conversation=\"{$conversation}\" arg-messages=\"{$messages}\" arg-highlights=\"{$hbHighlights}\" arg-top=\"{{ false }}\" />\n\t\t\t\t<xf:showignored class=\"button button--link\" />\n\t\t\t</div>\n\t\t</div>"
+}

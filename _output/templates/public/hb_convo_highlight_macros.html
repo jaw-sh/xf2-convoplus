@@ -1,0 +1,72 @@
+<xf:macro id="badge" arg-message="!">
+	<xf:if is="$message.isHbHighlight()">
+		<xf:set var="$previous" value="{$message.getHbPreviousHighlight()}" />
+		<xf:set var="$next" value="{$message.getHbNextHighlight()}" />
+		<xf:if is="$previous">
+			<li><a href="{{ link('direct-messages/replies', {'message_id': $previous}) }}"
+				class="hb-react-highlightPrev"
+				data-xf-click="scroll-to"
+				data-target="#convMessage-{$previous}"
+				data-silent="true"
+				rel="nofollow"
+				title="{{ phrase('hb_react_prev_highlight')|for_attr }}"
+				aria-label="{{ phrase('hb_react_prev_highlight')|for_attr }}"><xf:fa icon="fa-backward" /></a></li>
+		</xf:if>
+		<li>
+			<span class="message-attribution-gadget hbReact-message-postmark"
+				data-xf-init="tooltip" title="{{ phrase('hb_convo_highlight_explain')|for_attr }}">
+				<xf:fa icon="fa-award" />
+				<span class="u-srOnly">{{ phrase('hb_convo_highlight_explain') }}</span>
+			</span>
+		</li>
+		<xf:if is="$next">
+			<li><a href="{{ link('direct-messages/replies', {'message_id': $next}) }}"
+				class="hb-react-highlightNext"
+				data-xf-click="scroll-to"
+				data-target="#convMessage-{$next}"
+				data-silent="true"
+				rel="nofollow"
+				title="{{ phrase('hb_react_next_highlight')|for_attr }}"
+				aria-label="{{ phrase('hb_react_next_highlight')|for_attr }}"><xf:fa icon="fa-forward" /></a></li>
+		</xf:if>
+	</xf:if>
+</xf:macro>
+
+<xf:macro id="nav" arg-conversation="!" arg-messages="!" arg-highlights="!" arg-top="!">
+<xf:if is="$highlights">
+<xf:trim>
+	<xf:if is="$top">
+		<xf:set var="$previous" value="{$highlights.before}" />
+		<xf:set var="$next" value="{{ $highlights.first ?: $highlights.after }}" />
+	<xf:else />
+		<xf:set var="$previous" value="{{ $highlights.last ?: $highlights.before }}" />
+		<xf:set var="$next" value="{$highlights.after}" />
+	</xf:if>
+
+	<xf:if is="$previous">
+		<xf:button href="{{ $messages.{$previous} ? '#convMessage-' . $previous : link('direct-messages/replies', {'message_id': $previous}) }}" class="button--link"
+			aria-label="{{ phrase('hb_react_prev_highlight')|for_attr }}">
+			<xf:if is="$next">
+				<xf:fa icon="fa-backward" />
+			<xf:else />
+				{{ phrase('hb_react_rewind_to_highlight') }}
+			</xf:if>
+		</xf:button>
+	</xf:if>
+
+	<xf:if is="$next">
+		<xf:button href="{{ $messages.{$next} ? '#convMessage-' . $next : link('direct-messages/replies', {'message_id': $next}) }}" class="button--link"
+			aria-label="{{ phrase('hb_react_next_highlight')|for_attr }}">
+			{{ phrase('hb_react_jump_to_highlight') }}
+		</xf:button>
+	</xf:if>
+
+	<xf:if is="$previous OR $next">
+		<xf:set var="$firstMessage" value="{$messages|first}" />
+		<xf:button href="{{ link('direct-messages/highlights', $conversation, {'from': $firstMessage.message_date}) }}" class="button--link" rel="nofollow">
+			{{ phrase('hb_view_highlights') }}
+		</xf:button>
+	</xf:if>
+</xf:trim>
+</xf:if>
+</xf:macro>

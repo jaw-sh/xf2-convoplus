@@ -445,4 +445,121 @@
 </div>
 ]]></template>
   <template type="public" title="bookmark_item_conversation_message" version_id="20" version_string="2.7.0"><![CDATA[{{ snippet($content.message, max_length($bookmark, 'message'), {'stripQuote': true}) }}]]></template>
+  <template type="public" title="hb_convo_highlight_macros" version_id="20" version_string="2.7.0"><![CDATA[<xf:macro id="badge" arg-message="!">
+	<xf:if is="$message.isHbHighlight()">
+		<xf:set var="$previous" value="{$message.getHbPreviousHighlight()}" />
+		<xf:set var="$next" value="{$message.getHbNextHighlight()}" />
+		<xf:if is="$previous">
+			<li><a href="{{ link('direct-messages/replies', {'message_id': $previous}) }}"
+				class="hb-react-highlightPrev"
+				data-xf-click="scroll-to"
+				data-target="#convMessage-{$previous}"
+				data-silent="true"
+				rel="nofollow"
+				title="{{ phrase('hb_react_prev_highlight')|for_attr }}"
+				aria-label="{{ phrase('hb_react_prev_highlight')|for_attr }}"><xf:fa icon="fa-backward" /></a></li>
+		</xf:if>
+		<li>
+			<span class="message-attribution-gadget hbReact-message-postmark"
+				data-xf-init="tooltip" title="{{ phrase('hb_convo_highlight_explain')|for_attr }}">
+				<xf:fa icon="fa-award" />
+				<span class="u-srOnly">{{ phrase('hb_convo_highlight_explain') }}</span>
+			</span>
+		</li>
+		<xf:if is="$next">
+			<li><a href="{{ link('direct-messages/replies', {'message_id': $next}) }}"
+				class="hb-react-highlightNext"
+				data-xf-click="scroll-to"
+				data-target="#convMessage-{$next}"
+				data-silent="true"
+				rel="nofollow"
+				title="{{ phrase('hb_react_next_highlight')|for_attr }}"
+				aria-label="{{ phrase('hb_react_next_highlight')|for_attr }}"><xf:fa icon="fa-forward" /></a></li>
+		</xf:if>
+	</xf:if>
+</xf:macro>
+
+<xf:macro id="nav" arg-conversation="!" arg-messages="!" arg-highlights="!" arg-top="!">
+<xf:if is="$highlights">
+<xf:trim>
+	<xf:if is="$top">
+		<xf:set var="$previous" value="{$highlights.before}" />
+		<xf:set var="$next" value="{{ $highlights.first ?: $highlights.after }}" />
+	<xf:else />
+		<xf:set var="$previous" value="{{ $highlights.last ?: $highlights.before }}" />
+		<xf:set var="$next" value="{$highlights.after}" />
+	</xf:if>
+
+	<xf:if is="$previous">
+		<xf:button href="{{ $messages.{$previous} ? '#convMessage-' . $previous : link('direct-messages/replies', {'message_id': $previous}) }}" class="button--link"
+			aria-label="{{ phrase('hb_react_prev_highlight')|for_attr }}">
+			<xf:if is="$next">
+				<xf:fa icon="fa-backward" />
+			<xf:else />
+				{{ phrase('hb_react_rewind_to_highlight') }}
+			</xf:if>
+		</xf:button>
+	</xf:if>
+
+	<xf:if is="$next">
+		<xf:button href="{{ $messages.{$next} ? '#convMessage-' . $next : link('direct-messages/replies', {'message_id': $next}) }}" class="button--link"
+			aria-label="{{ phrase('hb_react_next_highlight')|for_attr }}">
+			{{ phrase('hb_react_jump_to_highlight') }}
+		</xf:button>
+	</xf:if>
+
+	<xf:if is="$previous OR $next">
+		<xf:set var="$firstMessage" value="{$messages|first}" />
+		<xf:button href="{{ link('direct-messages/highlights', $conversation, {'from': $firstMessage.message_date}) }}" class="button--link" rel="nofollow">
+			{{ phrase('hb_view_highlights') }}
+		</xf:button>
+	</xf:if>
+</xf:trim>
+</xf:if>
+</xf:macro>
+]]></template>
+  <template type="public" title="hb_convo_highlights" version_id="20" version_string="2.7.0"><![CDATA[<xf:title page="{$page}">{{ phrase('hb_convo_highlights_of_x', {'title': $conversation.title}) }}</xf:title>
+
+<xf:breadcrumb href="{{ link('direct-messages') }}">{{ phrase('direct_messages') }}</xf:breadcrumb>
+<xf:breadcrumb href="{{ link('direct-messages', $conversation) }}">{$conversation.title}</xf:breadcrumb>
+
+<xf:css src="message.less" />
+<xf:css src="bb_code.less" />
+
+<div class="block block--messages block--highlightsView">
+	<div class="block-outer">
+		<xf:pagenav page="{$page}" perpage="{$perPage}" total="{$total}"
+			link="direct-messages/highlights" data="{$conversation}"
+			wrapperclass="block-outer-main" />
+		<div class="block-outer-opposite">
+			<div class="buttonGroup">
+				<xf:button href="{{ link('direct-messages/unread', $conversation) }}" class="button--link">
+					{{ phrase('hb_convo_view_direct_message') }}
+				</xf:button>
+			</div>
+		</div>
+	</div>
+
+	<div class="block-container lbContainer"
+		data-xf-init="lightbox"
+		data-message-selector=".js-message"
+		data-lb-id="conversation-{$conversation.conversation_id}"
+		data-lb-universal="{$xf.options.lightBoxUniversal}">
+		<div class="block-body">
+			<xf:foreach loop="$messages" value="$message">
+				<xf:macro id="conversation_message_macros::message"
+					arg-message="{$message}" arg-conversation="{$conversation}"
+					arg-lastRead="{{ $message.message_date }}" />
+			</xf:foreach>
+		</div>
+	</div>
+
+	<div class="block-outer block-outer--after">
+		<xf:pagenav page="{$page}" perpage="{$perPage}" total="{$total}"
+			link="direct-messages/highlights" data="{$conversation}"
+			wrapperclass="block-outer-main" />
+		<xf:showignored wrapperclass="block-outer-opposite" />
+	</div>
+</div>
+]]></template>
 </templates>

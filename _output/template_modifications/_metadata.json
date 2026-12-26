@@ -8,6 +8,12 @@
     "public/hb_convo_conversation_view.json": {
         "hash": "2d4db8ab9b5a73b35e4fa04a3b5f721b"
     },
+    "public/hb_convo_conversation_view_highlights_bottom.json": {
+        "hash": "656b42bfaa18f0e2460dc3d3ca2181f2"
+    },
+    "public/hb_convo_conversation_view_highlights_top.json": {
+        "hash": "4b2d5c8026360e8d6a2335f3f34ed410"
+    },
     "public/hb_convo_conversation_view_sleep_button.json": {
         "hash": "306cfa0b808b79eb0156fa0b15263499"
     },
@@ -19,6 +25,12 @@
     },
     "public/hb_convo_message_header_list.json": {
         "hash": "070dc8f39bf7d5bc03fc92ff1bb83f5c"
+    },
+    "public/hb_convo_message_highlight_badge.json": {
+        "hash": "a659b236a6c8f1ab6a1c3e158b30ae02"
+    },
+    "public/hb_convo_message_highlight_class.json": {
+        "hash": "ab1b5ab0fe1c20242d401f300d820a2c"
     },
     "public/hb_convo_message_replies_action_bar.json": {
         "hash": "8402144e35fd417fa5ded7c8b303f7f0"

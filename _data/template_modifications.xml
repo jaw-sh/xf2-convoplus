@@ -75,4 +75,27 @@ $0]]></replace>
 								<xf:if is="$position"><li>$3</li></xf:if>
 							</ul>]]></replace>
   </modification>
+  <modification type="public" template="conversation_message_macros" modification_key="hb_convo_message_highlight_badge" description="Adds the highlight badge and its arrows to direct messages, in the same place as on posts." execution_order="9" enabled="1" action="str_replace">
+    <find><![CDATA[<xf:if is="$position">]]></find>
+    <replace><![CDATA[<xf:macro id="hb_convo_highlight_macros::badge" arg-message="{$message}" />
+								$0]]></replace>
+  </modification>
+  <modification type="public" template="conversation_message_macros" modification_key="hb_convo_message_highlight_class" description="Marks highlighted direct messages like highlighted posts (styles of ReactPlus)." execution_order="10" enabled="1" action="str_replace">
+    <find><![CDATA[<article class="message message--conversationMessage ]]></find>
+    <replace><![CDATA[$0{{ $message.isHbHighlight() ? 'hbReact-postmarked hbReact-postmarked--auto ' : '' }}]]></replace>
+  </modification>
+  <modification type="public" template="conversation_view" modification_key="hb_convo_conversation_view_highlights_bottom" description="Adds links to the nearest highlights below the messages, as in threads." execution_order="10" enabled="1" action="str_replace">
+    <find><![CDATA[<xf:showignored wrapperclass="block-outer-opposite" />]]></find>
+    <replace><![CDATA[<div class="block-outer-opposite">
+			<div class="buttonGroup">
+				<xf:macro id="hb_convo_highlight_macros::nav" arg-conversation="{$conversation}" arg-messages="{$messages}" arg-highlights="{$hbHighlights}" arg-top="{{ false }}" />
+				<xf:showignored class="button button--link" />
+			</div>
+		</div>]]></replace>
+  </modification>
+  <modification type="public" template="conversation_view" modification_key="hb_convo_conversation_view_highlights_top" description="Adds links to the nearest highlights above the messages, as in threads." execution_order="10" enabled="1" action="preg_replace">
+    <find><![CDATA[#<div class="block-outer-opposite">\s*<div class="buttonGroup">#]]></find>
+    <replace><![CDATA[$0
+				<xf:macro id="hb_convo_highlight_macros::nav" arg-conversation="{$conversation}" arg-messages="{$messages}" arg-highlights="{$hbHighlights}" arg-top="{{ true }}" />]]></replace>
+  </modification>
 </template_modifications>

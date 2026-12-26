@@ -97,6 +97,7 @@ class ConversationMaster extends XFCP_ConversationMaster
         }
 
         $this->repository('HappyBoard\\ConvoPlus:MessageReply')->removeForConversation($this->conversation_id);
+        $this->repository('HappyBoard\\ConvoPlus:MessageHighlight')->removeConversation($this->conversation_id);
     }
 
     public static function getStructure(Structure $structure)

@@ -2,6 +2,7 @@
 
 namespace HappyBoard\ConvoPlus\XF\Pub\Controller;
 
+use HappyBoard\ConvoPlus\Repository\MessageHighlight;
 use HappyBoard\ConvoPlus\Repository\MessageReply;
 use XF\ControllerPlugin\BookmarkPlugin;
 use XF\Entity\ConversationMaster;
@@ -10,6 +11,8 @@ use XF\Mvc\Entity\AbstractCollection;
 use XF\Mvc\ParameterBag;
 use XF\Finder\ConversationRecipientFinder;
 use XF\Repository\AttachmentRepository;
+use XF\Repository\EmbedResolverRepository;
+use XF\Repository\UnfurlRepository;
 use XF\Repository\UserAlertRepository;
 use HappyBoard\ConvoPlus\XF\PrunePrivacy;
 
@@ -42,6 +45,53 @@ class ConversationController extends XFCP_ConversationController
 		]);
 	}
 
+	/** direct-messages/{id}/highlights: the page of highlights that starts nearest to a message, or any page. */
+	public function actionHighlights(ParameterBag $params)
+	{
+		$this->assertNotEmbeddedImageRequest();
+
+		$conversation = $this->assertViewableUserConversation($params->conversation_id)->Master;
+		/** @var MessageHighlight $highlightRepo */
+		$highlightRepo = $this->repository('HappyBoard\ConvoPlus:MessageHighlight');
+		if (!$highlightRepo->isEnabled())
+		{
+			return $this->notFound();
+		}
+
+		$perPage = max(1, (int)$this->options()->messagesPerPage);
+		$total = $highlightRepo->findHighlights($conversation)->total();
+		if (!$total)
+		{
+			return $this->redirect($this->buildLink('direct-messages', $conversation));
+		}
+
+		$from = $this->filter('from', 'uint');
+		if ($from)
+		{
+			$earlier = $highlightRepo->findHighlights($conversation)->where('message_date', '<', $from)->total();
+			return $this->redirect($this->buildLink('direct-messages/highlights', $conversation, [
+				'page' => intdiv(min($earlier, $total - 1), $perPage) + 1,
+			]));
+		}
+
+		$page = $this->filterPage($params->page);
+		$this->assertValidPage($page, $perPage, $total, 'direct-messages/highlights', $conversation);
+		$this->assertCanonicalUrl($this->buildLink('direct-messages/highlights', $conversation, ['page' => $page]));
+
+		$messages = $highlightRepo->findHighlights($conversation)->limitByPage($page, $perPage)->fetch();
+		$this->repository(AttachmentRepository::class)->addAttachmentsToContent($messages, 'conversation_message');
+		$this->repository(UnfurlRepository::class)->addUnfurlsToContent($messages, false);
+		$this->repository(EmbedResolverRepository::class)->addEmbedsToContent($messages);
+
+		return $this->view('HappyBoard\ConvoPlus:Conversation\Highlights', 'hb_convo_highlights', [
+			'conversation' => $conversation,
+			'messages' => $messages,
+			'page' => $page,
+			'perPage' => $perPage,
+			'total' => $total,
+		]);
+	}
+
 	public function actionRepliesBookmark(ParameterBag $params)
 	{
 		return $this->rerouteController(self::class, 'messages/bookmark', $params);
@@ -70,6 +120,13 @@ class ConversationController extends XFCP_ConversationController
 			foreach ($messages AS $messageId => $message)
 			{
 				$message->setHbHasReplies(isset($withReplies[$messageId]));
+			}
+
+			/** @var MessageHighlight $highlightRepo */
+			$highlightRepo = $this->repository('HappyBoard\ConvoPlus:MessageHighlight');
+			if ($viewClass === 'XF:Conversation\View' && $highlightRepo->isEnabled())
+			{
+				$params['hbHighlights'] = $highlightRepo->prepareNavigation($conversation, $messages);
 			}
 		}
 

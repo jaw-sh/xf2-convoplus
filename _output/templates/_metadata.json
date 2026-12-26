@@ -59,6 +59,16 @@
         "version_string": "2.4.1",
         "hash": "41672815689da122fc4d1aea29ffa31a"
     },
+    "public/hb_convo_highlight_macros.html": {
+        "version_id": 20,
+        "version_string": "2.7.0",
+        "hash": "fe3e952b50f97c6b4a2be58e0197d030"
+    },
+    "public/hb_convo_highlights.html": {
+        "version_id": 20,
+        "version_string": "2.7.0",
+        "hash": "ff8aabfe8d17a77c83f934e761d55601"
+    },
     "public/hb_convo_kick_confirm.html": {
         "version_id": 1,
         "version_string": "1.1.0",

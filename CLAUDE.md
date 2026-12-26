@@ -11,6 +11,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working in the 
 - `Cli/` - XenForo CLI command classes.
 - `Cron/` - scheduled tasks registered by the add-on.
 - `Repository/MessageReply.php` - "View replies" index (`xf_hb_convo_message_reply`). Kept separate from Misc's post replies; same-conversation quotes only. `xf-hb:build-convo-replies` indexes old messages.
+- `Bookmark/ConversationMessageHandler.php` - bookmarks of single messages, through XenForo's own system. `ConversationMessage::canView()` decides who still sees one; `ConversationMaster::_postDelete()` removes them with the conversation, and so does the purge.
+- `Repository/MessageHighlight.php` - highlights by reaction score, chosen like ReactPlus's automatic thread highlights (top 5 of every 5 pages; `testTheChoiceEqualsTheOneInThreads` compares the two). Look and phrases are ReactPlus's, and without it there are none. `xf_hb_convo_highlight_block` has a row per block of five pages; a changed score marks its block, and `Cron/MessageHighlight` chooses only marked blocks again, every 15 minutes and for 5 seconds at most. Whatever shows a highlight must go through the conversation view's finder, as NCMEC hides messages there. The upgrade queues a job for existing messages. `xf-hb:build-convo-highlights` does the same at once; `--reset` starts over, which a changed `messagesPerPage` needs.
 - `XF/Pub/Controller/ConversationController.php` - `actionView()` redirects a page without visible messages to the last page that has some, or answers 404 when there are none; core crashes there. It must use the repository's finder, which NCMEC filters. Replaces a lost core patch.
 - `Notifier/` - notification dispatchers.
 - `XF/` - class extensions for XenForo core classes.

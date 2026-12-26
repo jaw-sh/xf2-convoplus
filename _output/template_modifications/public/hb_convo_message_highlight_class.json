@@ -1,0 +1,9 @@
+{
+    "template": "conversation_message_macros",
+    "description": "Marks highlighted direct messages like highlighted posts (styles of ReactPlus).",
+    "execution_order": 10,
+    "enabled": true,
+    "action": "str_replace",
+    "find": "<article class=\"message message--conversationMessage ",
+    "replace": "$0{{ $message.isHbHighlight() ? 'hbReact-postmarked hbReact-postmarked--auto ' : '' }}"
+}

@@ -10,7 +10,8 @@ if (getenv('HB_AUTO_PRUNE_UNIT_ONLY') !== '1' && is_file($xfRoot . '/src/XF.php'
 {
     require_once $xfRoot . '/src/XF.php';
     \XF::start($xfRoot);
-    \XF::setupApp('XF\\Cli\\App');
+    // Some add-ons behave differently in the public app: NCMEC hides messages only there.
+    \XF::setupApp(getenv('HB_TEST_APP') === 'pub' ? 'XF\\Pub\\App' : 'XF\\Cli\\App');
     $xfLoaded = true;
 }
 define('HAPPYBOARD_CONVO_PLUS_TEST_XF', $xfLoaded);
