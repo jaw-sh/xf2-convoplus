@@ -149,7 +149,6 @@ class Selector extends AbstractService
                     'state' => $hold ? 'held' : 'pending', 'hold_reason' => $hold ?: '', 'resolved_date' => 0,
                     'resolved_user_id' => 0, 'purge_attempts' => 0,
                 ], false, 'pruned_date = VALUES(pruned_date), purge_after = VALUES(purge_after), state = VALUES(state), hold_reason = VALUES(hold_reason), resolved_date = 0, resolved_user_id = 0, purge_attempts = 0');
-                $repo->rebuildUnread($users);
                 $audit->log('conversation', $id, 'prune', ['rule' => 'inactive', 'inactivity_days' => $currentConfig['inactivity_days']]);
                 if ($hold)
                 {
@@ -158,6 +157,7 @@ class Selector extends AbstractService
                 $this->db()->commit();
                 $committed = true;
                 $result['pruned']++;
+                $repo->rebuildUnreadAfterCommit($users);
                 $this->app->search()->delete('conversation', $id);
                 $messageIds = $this->db()->fetchAllColumn('SELECT message_id FROM xf_conversation_message WHERE conversation_id = ?', $id);
                 if ($messageIds)

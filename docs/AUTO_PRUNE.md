@@ -53,3 +53,7 @@ Inactivity checks compare current activity with the owned prune date as well as 
 The frozen suite passed 52 tests and 899 assertions against disposable database `xf_prune_review2`, including actual report rendering and manual/batch/selector recovery paths. `xf-hb:prune-status` also reports aggregate deferred-cleanup item, held, failure and escalation counts without exposing content.
 
 The next review run passed all 54 tests and 1,056 assertions in isolated `xf_prune_review3`. It compared rendered report status for pending and held DMs before and after report resolution, and exercised hold refresh through both dry-run selector and batch paths. Production transition and acceptance remain outstanding.
+
+## Unread counters
+
+`rebuildUnread()` runs after the commit of a prune, restore, cancel or purge, in a short transaction of its own that locks the members' rows first. Inside the longer transaction, any change to a member since it began to read (a new alert is enough) made MariaDB refuse the write with error 1020 and undid everything; after three such failures a purge was held as `purge_error`. If the recount itself fails, the error is logged and the change stands. Tests: `tests/Integration/ConcurrentChangesTest.php` (MariaDB only).

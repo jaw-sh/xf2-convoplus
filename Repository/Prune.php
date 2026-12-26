@@ -183,7 +183,14 @@ class Prune extends Repository
         ', [$conversationId, $conversationId]));
     }
 
-    /** Both incremental prune/restore and repair jobs use the same visibility rule. */
+    /**
+     * Both incremental prune/restore and repair jobs use the same visibility rule.
+     *
+     * Call this after the commit of the change that made it necessary. MariaDB refuses to write to
+     * a member's row that somebody else changed since the transaction first read anything (error
+     * 1020), and a member's row changes with every alert: inside a longer transaction that undoes
+     * the whole purge or restore. Here the rows are locked before the first plain read.
+     */
     public function rebuildUnread(array $userIds): void
     {
         $userIds = array_values(array_unique(array_filter(array_map('intval', $userIds))));
@@ -191,23 +198,89 @@ class Prune extends Repository
         {
             return;
         }
-        $this->db()->query('
-            UPDATE xf_user AS u SET conversations_unread = (
+        $db = $this->db();
+        $nested = $db->inTransaction();
+        for ($attempt = 1; ; $attempt++)
+        {
+            $started = microtime(true);
+            $db->beginTransaction();
+            try
+            {
+                $counts = $this->rebuildUnreadLocked($userIds);
+                $db->commit();
+                break;
+            }
+            catch (\Throwable $e)
+            {
+                $db->rollback();
+                // XF reports a deadlock that ends a locking SELECT as error 2014. A lock wait that
+                // timed out can hide there too; waiting once was enough.
+                $deadlock = $e instanceof \XF\Db\DeadlockException
+                    || ($e instanceof \XF\Db\Exception && (int)$e->getCode() === 2014 && microtime(true) - $started < 5);
+                if ($nested || !$deadlock || $attempt >= 4)
+                {
+                    throw $e;
+                }
+                usleep(random_int(1000, 10000));
+            }
+        }
+        foreach ($counts AS $userId => $count)
+        {
+            // Counts can already be loaded in the ACP request or a CLI process.
+            if ($user = $this->em->findCached('XF:User', $userId))
+            {
+                $user->setAsSaved('conversations_unread', $count);
+            }
+        }
+    }
+
+    /**
+     * After a commit that must stand even if the members' counters cannot be brought up to date.
+     * Inside a caller's transaction nothing is committed yet, so there the error is the caller's.
+     */
+    public function rebuildUnreadAfterCommit(array $userIds): void
+    {
+        if ($this->db()->inTransaction())
+        {
+            $this->rebuildUnread($userIds);
+            return;
+        }
+        try
+        {
+            $this->rebuildUnread($userIds);
+        }
+        catch (\Throwable $e)
+        {
+            \XF::logException($e, false, 'Conversation auto-prune unread recount failed: ');
+        }
+    }
+
+    /** @return array<int, int> the right counter of each member */
+    protected function rebuildUnreadLocked(array $userIds): array
+    {
+        $db = $this->db();
+        $in = $db->quote($userIds);
+        // The primary key gives the order of the locks, by member, as in a reply.
+        $db->fetchOne("SELECT COUNT(*) FROM xf_user FORCE INDEX (PRIMARY) WHERE user_id IN ($in) FOR UPDATE");
+        // Whoever changes an unread mark also changes the member's row, so nobody can do it now.
+        $rows = $db->fetchAll("
+            SELECT u.user_id, u.conversations_unread, (
                 SELECT LEAST(65535, COUNT(*)) FROM xf_conversation_user AS cu
                 INNER JOIN xf_conversation_master AS cm ON (cm.conversation_id = cu.conversation_id)
                 WHERE cu.owner_user_id = u.user_id AND cu.is_unread = 1 AND cm.hb_pruned_date = 0
-            ) WHERE u.user_id IN (' . $this->db()->quote($userIds) . ')
-        ');
-        foreach ($userIds AS $userId)
+            ) AS counted
+            FROM xf_user AS u WHERE u.user_id IN ($in) ORDER BY u.user_id
+        ");
+        $counts = [];
+        foreach ($rows AS $row)
         {
-            // Counts can already be loaded in the ACP request or a CLI process.
-            $user = $this->em->find('XF:User', $userId);
-            if ($user)
+            $counts[(int)$row['user_id']] = (int)$row['counted'];
+            if ((int)$row['counted'] !== (int)$row['conversations_unread'])
             {
-                $count = (int)$this->db()->fetchOne('SELECT conversations_unread FROM xf_user WHERE user_id = ?', $userId);
-                $user->fastUpdate('conversations_unread', $count);
+                $db->update('xf_user', ['conversations_unread' => (int)$row['counted']], 'user_id = ?', $row['user_id']);
             }
         }
+        return $counts;
     }
 
     public function restore(int $conversationId, int $userId = 0): bool
@@ -231,7 +304,6 @@ class Prune extends Repository
                     'state' => 'restored', 'hold_reason' => '', 'resolved_date' => \XF::$time,
                     'resolved_user_id' => $userId, 'purge_attempts' => 0,
                 ], 'conversation_id = ?', $conversationId);
-                $this->rebuildUnread($users);
                 (new Audit($this->app()))->log('conversation', $conversationId, 'restore', [], $userId);
                 $db->commit();
             }
@@ -240,6 +312,7 @@ class Prune extends Repository
                 $db->rollback();
                 throw $e;
             }
+            $this->rebuildUnreadAfterCommit($users);
             // Rebuild indexing after the visibility change has committed.
             $this->reindexRecoveredConversation($conversation);
             return true;
@@ -267,6 +340,7 @@ class Prune extends Repository
             $db = $this->db();
             $db->beginTransaction();
             $conversation = null;
+            $users = [];
             try
             {
                 $master = $db->fetchRow('SELECT conversation_id, hb_pruned_date FROM xf_conversation_master WHERE conversation_id = ? FOR UPDATE', $conversationId);
@@ -280,7 +354,7 @@ class Prune extends Repository
                 {
                     // An invalid stamp can never authorize deletion; clearing it rescues the intact conversation.
                     $conversation = $this->clearPruneMarker($conversationId, (int)$master['hb_pruned_date']);
-                    $this->rebuildUnread($this->recipientIds($conversationId));
+                    $users = $this->recipientIds($conversationId);
                 }
                 $db->update('xf_hb_convo_prune', [
                     'state' => 'cancelled', 'hold_reason' => '', 'resolved_date' => \XF::$time,
@@ -294,6 +368,7 @@ class Prune extends Repository
                 $db->rollback();
                 throw $e;
             }
+            $this->rebuildUnreadAfterCommit($users);
             if ($conversation)
             {
                 $this->reindexRecoveredConversation($conversation);
@@ -378,24 +453,28 @@ class Prune extends Repository
                     {
                         if ($master && (int)$master['hb_pruned_date'] > 0)
                         {
+                            $db->rollback(); // nothing written yet; it has its own transaction
                             $this->cancel($id, 'cancelled_stamp_recovery');
                             $changed++;
                         }
                     }
                     else if (!$master || (int)$master['hb_pruned_date'] !== (int)$record['pruned_date'] || !(int)$record['pruned_date'])
                     {
+                        $db->rollback(); // nothing written yet; it has its own transaction
                         $this->cancel($id, 'prune_stamp_changed');
                         $changed++;
                     }
                     else if (self::isExemptValue($master['hb_prune_exempt_until']))
                     {
                         // An exemption set after selection (e.g. by raw SQL) still wins before purge.
+                        $db->rollback(); // nothing written yet; it has its own transaction
                         $this->cancel($id, 'exempt');
                         $changed++;
                     }
                     else if ($activityClock >= $cutoff || $activityClock >= (int)$record['pruned_date'])
                     {
                         // Activity since this owned prune invalidates it even after that activity ages past the cutoff.
+                        $db->rollback(); // nothing written yet; it has its own transaction
                         $this->cancel($id, $activityClock >= $cutoff ? 'not_inactive' : 'activity_after_prune');
                         $changed++;
                     }
@@ -437,8 +516,8 @@ class Prune extends Repository
                 }
                 if (!$master || !(int)$record['pruned_date'] || (int)$master['hb_pruned_date'] !== (int)$record['pruned_date'])
                 {
+                    $db->rollback();
                     $this->cancel($conversationId, 'prune_stamp_changed');
-                    $db->commit();
                     return false;
                 }
                 if ($reason = (new HoldChecker($this->app()))->conversation($conversationId))

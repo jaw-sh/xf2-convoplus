@@ -105,8 +105,8 @@ class Purger extends AbstractService
             {
                 if (!$dryRun)
                 {
+                    $db->rollback(); // nothing written yet; it has its own transaction
                     $repo->cancel($conversationId, 'prune_stamp_changed');
-                    $db->commit();
                 }
                 else
                 {
@@ -119,8 +119,8 @@ class Purger extends AbstractService
                 // A moderator exemption always wins over deletion, including the manual destroy command.
                 if (!$dryRun)
                 {
+                    $db->rollback(); // nothing written yet; it has its own transaction
                     $repo->cancel($conversationId, 'exempt');
-                    $db->commit();
                 }
                 else
                 {
@@ -135,8 +135,8 @@ class Purger extends AbstractService
             {
                 if (!$dryRun)
                 {
+                    $db->rollback(); // nothing written yet; it has its own transaction
                     $repo->cancel($conversationId, $activityReason);
-                    $db->commit();
                 }
                 else
                 {
@@ -215,13 +215,14 @@ class Purger extends AbstractService
                 }
             }
             $this->cleanupContent($conversationId, $messageIds);
+            // Core takes unread messages off the members' counters on deletion. A pruned conversation is
+            // not counted, and writing to the members' rows this late could undo everything (error 1020).
+            $db->update('xf_conversation_user', ['is_unread' => 0], 'conversation_id = ?', $conversationId);
             $conversation = $this->em()->find('XF:ConversationMaster', $conversationId);
             if (!$conversation || !$conversation->delete())
             {
                 throw new \RuntimeException('Conversation deletion was refused');
             }
-            // Core decrements unread again on deletion; rebuild from the surviving visible masters.
-            $repo->rebuildUnread($users);
             $db->update('xf_hb_convo_prune', [
                 'state' => 'purged', 'hold_reason' => '', 'resolved_date' => \XF::$time,
             ], 'conversation_id = ?', $conversationId);
@@ -254,6 +255,8 @@ class Purger extends AbstractService
                 $attachmentCleanup->close();
             }
         }
+
+        $repo->rebuildUnreadAfterCommit($users);
 
         // File removal cannot be rolled back with SQL. Only remove data after a successful commit.
         try
