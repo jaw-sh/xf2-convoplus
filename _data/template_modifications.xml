@@ -94,7 +94,7 @@ $0]]></replace>
 		</div>]]></replace>
   </modification>
   <modification type="public" template="conversation_view" modification_key="hb_convo_conversation_view_highlights_top" description="Adds links to the nearest highlights above the messages, as in threads." execution_order="10" enabled="1" action="preg_replace">
-    <find><![CDATA[#<div class="block-outer-opposite">\s*<div class="buttonGroup">#]]></find>
+    <find><![CDATA[#<div class="block-outer-opposite">\s*<div class="buttonGroup">(?!\s*<xf:macro id="hb_convo_highlight_macros::nav")#]]></find>
     <replace><![CDATA[$0
 				<xf:macro id="hb_convo_highlight_macros::nav" arg-conversation="{$conversation}" arg-messages="{$messages}" arg-highlights="{$hbHighlights}" arg-top="{{ true }}" />]]></replace>
   </modification>
