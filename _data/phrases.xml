@@ -96,5 +96,14 @@ Quotes your message in a direct message]]></phrase>
   <phrase title="cron_entry.hbConvoHighlights" version_id="20" version_string="2.7.0"><![CDATA[Choose highlights of direct messages]]></phrase>
   <phrase title="hb_convo_highlight_explain" version_id="20" version_string="2.7.0"><![CDATA[Highlighted because of its reactions.]]></phrase>
   <phrase title="hb_convo_highlights_of_x" version_id="20" version_string="2.7.0"><![CDATA[Highlights: {title}]]></phrase>
+  <phrase title="hb_convo_quote_attachment_left_out" version_id="20" version_string="2.7.0"><![CDATA[(attachment left out)]]></phrase>
+  <phrase title="hb_convo_quote_insert_x" version_id="20" version_string="2.7.0"><![CDATA[Insert this quote of {name}]]></phrase>
+  <phrase title="hb_convo_quote_private" version_id="20" version_string="2.7.0"><![CDATA[Private]]></phrase>
+  <phrase title="hb_convo_quote_restricted" version_id="20" version_string="2.7.0"><![CDATA[Not public]]></phrase>
+  <phrase title="hb_convo_quotes_dms_to_dm_explain" version_id="20" version_string="2.7.0"><![CDATA[These messages are from another direct message. Everyone in this one will see what you insert, and who wrote it. Tick only what you want to share.]]></phrase>
+  <phrase title="hb_convo_quotes_dms_to_thread_explain" version_id="20" version_string="2.7.0"><![CDATA[These messages are private. Everyone who can read this thread will see what you insert, and who wrote it. Tick only what you want to share.]]></phrase>
+  <phrase title="hb_convo_quotes_from_dms" version_id="20" version_string="2.7.0"><![CDATA[From direct messages]]></phrase>
+  <phrase title="hb_convo_quotes_from_threads" version_id="20" version_string="2.7.0"><![CDATA[From threads]]></phrase>
+  <phrase title="hb_convo_quotes_threads_to_dm_explain" version_id="20" version_string="2.7.0"><![CDATA[Not everyone can read these posts in their thread. Everyone in this direct message will see what you insert. Tick only what you want to share.]]></phrase>
   <phrase title="hb_convo_view_direct_message" version_id="20" version_string="2.7.0"><![CDATA[View full direct message]]></phrase>
 </phrases>

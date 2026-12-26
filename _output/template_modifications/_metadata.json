@@ -20,6 +20,9 @@
     "public/hb_convo_conversations_popup.json": {
         "hash": "567df2e34a7c4c406b203800ea078e78"
     },
+    "public/hb_convo_cross_quote_js.json": {
+        "hash": "c2bda9e1a0ebe5d736b88e51e8eeea11"
+    },
     "public/hb_convo_message_bookmark.json": {
         "hash": "70d4704c9b77490499b0872226b8a38c"
     },

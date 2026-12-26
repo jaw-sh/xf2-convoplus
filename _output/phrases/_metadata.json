@@ -437,6 +437,60 @@
         "version_string": "2.5.1",
         "hash": "106977c5626f671067cfbe528a1328d1"
     },
+    "hb_convo_quote_attachment_left_out.txt": {
+        "global_cache": false,
+        "version_id": 20,
+        "version_string": "2.7.0",
+        "hash": "36ee6a1b7541116e6a06696552948b03"
+    },
+    "hb_convo_quote_insert_x.txt": {
+        "global_cache": false,
+        "version_id": 20,
+        "version_string": "2.7.0",
+        "hash": "6d99fdf15cf38b55ec29bc532590e73e"
+    },
+    "hb_convo_quote_private.txt": {
+        "global_cache": false,
+        "version_id": 20,
+        "version_string": "2.7.0",
+        "hash": "47f9082fc380ca62d531096aa1d110f1"
+    },
+    "hb_convo_quote_restricted.txt": {
+        "global_cache": false,
+        "version_id": 20,
+        "version_string": "2.7.0",
+        "hash": "20257be8fc533096b65637f218a2ad14"
+    },
+    "hb_convo_quotes_dms_to_dm_explain.txt": {
+        "global_cache": false,
+        "version_id": 20,
+        "version_string": "2.7.0",
+        "hash": "98045f4f8170ce34f52e99e0dbb490f7"
+    },
+    "hb_convo_quotes_dms_to_thread_explain.txt": {
+        "global_cache": false,
+        "version_id": 20,
+        "version_string": "2.7.0",
+        "hash": "6325186998948f565ba943ef6cd22854"
+    },
+    "hb_convo_quotes_from_dms.txt": {
+        "global_cache": false,
+        "version_id": 20,
+        "version_string": "2.7.0",
+        "hash": "7f00ddfa0be2016e32e9f49279134271"
+    },
+    "hb_convo_quotes_from_threads.txt": {
+        "global_cache": false,
+        "version_id": 20,
+        "version_string": "2.7.0",
+        "hash": "a77054f8373f3567fc5c5a1677342692"
+    },
+    "hb_convo_quotes_threads_to_dm_explain.txt": {
+        "global_cache": false,
+        "version_id": 20,
+        "version_string": "2.7.0",
+        "hash": "65e246088f7c4947d43c2c4d6a786cf6"
+    },
     "hb_convo_replies_limited_x.txt": {
         "global_cache": false,
         "version_id": 16,

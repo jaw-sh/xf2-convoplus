@@ -54,6 +54,16 @@
         "version_string": "2.5.4",
         "hash": "91067788dc34a6dbd091f154090614d8"
     },
+    "public/hb_convo_cross_quote.html": {
+        "version_id": 20,
+        "version_string": "2.7.0",
+        "hash": "a2faab82840a3963368275ab2c695f9b"
+    },
+    "public/hb_convo_cross_quote.less": {
+        "version_id": 20,
+        "version_string": "2.7.0",
+        "hash": "a8e55f4c583e99ef337fe0fc3a235e9c"
+    },
     "public/hb_convo_force_join_confirm.html": {
         "version_id": 8,
         "version_string": "2.4.1",

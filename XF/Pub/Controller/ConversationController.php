@@ -2,6 +2,7 @@
 
 namespace HappyBoard\ConvoPlus\XF\Pub\Controller;
 
+use HappyBoard\ConvoPlus\ControllerPlugin\CrossQuotePlugin;
 use HappyBoard\ConvoPlus\Repository\MessageHighlight;
 use HappyBoard\ConvoPlus\Repository\MessageReply;
 use XF\ControllerPlugin\BookmarkPlugin;
@@ -43,6 +44,13 @@ class ConversationController extends XFCP_ConversationController
 			'hasMore' => $replies->count() > $limit,
 			'limit' => $limit,
 		]);
+	}
+
+	public function actionMultiQuote(ParameterBag $params)
+	{
+		$plugin = $this->plugin(CrossQuotePlugin::class);
+
+		return $plugin->isRequested() ? $plugin->actionMultiQuote((int)$params->conversation_id) : parent::actionMultiQuote($params);
 	}
 
 	/** direct-messages/{id}/highlights: the page of highlights that starts nearest to a message, or any page. */

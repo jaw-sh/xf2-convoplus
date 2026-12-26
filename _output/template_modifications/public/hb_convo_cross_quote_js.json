@@ -1,0 +1,9 @@
+{
+    "template": "multi_quote_macros",
+    "description": "Loads the script that inserts quotes from threads into direct messages and the other way round.",
+    "execution_order": 10,
+    "enabled": true,
+    "action": "str_replace",
+    "find": "<xf:js src=\"xf/action.js, xf/message.js\" min=\"1\" />",
+    "replace": "$0\n\t<xf:if is=\"in_array($storageKey, ['multiQuoteThread', 'multiQuoteConversation'])\">\n\t\t<xf:js src=\"hb/convoplus/cross-quote.js\" />\n\t</xf:if>"
+}

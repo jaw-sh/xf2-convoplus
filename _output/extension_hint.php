@@ -63,6 +63,7 @@ namespace HappyBoard\ConvoPlus\XF\Pub\Controller
 	class XFCP_AttachmentController extends \XF\Pub\Controller\AttachmentController {}
 	class XFCP_ConversationController extends \XF\Pub\Controller\ConversationController {}
 	class XFCP_ReportController extends \XF\Pub\Controller\ReportController {}
+	class XFCP_ThreadController extends \XF\Pub\Controller\ThreadController {}
 }
 
 namespace HappyBoard\ConvoPlus\XF\Report

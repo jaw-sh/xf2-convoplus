@@ -1,0 +1,118 @@
+<xf:macro id="nestable_macros::setup" arg-includeLess="{{ false }}" />
+
+<xf:css src="message.less" />
+<xf:css src="multi_quote_sort.less" />
+<xf:css src="hb_convo_cross_quote.less" />
+
+<xf:title>{{ phrase('review_selected_messages') }}</xf:title>
+
+<div class="block js-hbCrossQuote">
+	<div class="block-container">
+		<xf:if is="$groups.own is not empty">
+			<div class="block-row block-row--minor">
+				{{ phrase('drag_icon_to_rearrange_messages') }}
+			</div>
+			<div class="block-body nestable-container" data-xf-init="nestable" data-max-depth="1" data-value-function="serialize">
+				<ol class="nestable-list">
+					<xf:foreach loop="$groups.own" key="$key" value="$item">
+						<li class="nestable-item" data-id="{$key}">
+							<xf:macro id="message" arg-key="{$key}" arg-item="{$item}" />
+						</li>
+					</xf:foreach>
+				</ol>
+				<xf:hiddenval name="message_ids" value="" />
+			</div>
+		</xf:if>
+
+		<xf:if is="$groups.convMessage is not empty">
+			<xf:macro id="group" arg-items="{$groups.convMessage}"
+				arg-title="{{ phrase('hb_convo_quotes_from_dms') }}"
+				arg-explain="{{ $toThread ? phrase('hb_convo_quotes_dms_to_thread_explain') : phrase('hb_convo_quotes_dms_to_dm_explain') }}"
+				arg-badge="{{ phrase('hb_convo_quote_private') }}" />
+		</xf:if>
+
+		<xf:if is="$groups.post is not empty">
+			<xf:macro id="group" arg-items="{$groups.post}"
+				arg-title="{{ phrase('hb_convo_quotes_from_threads') }}"
+				arg-explain="{{ phrase('hb_convo_quotes_threads_to_dm_explain') }}"
+				arg-badge="{{ phrase('hb_convo_quote_restricted') }}" />
+		</xf:if>
+
+		<div class="block-footer">
+			<span class="block-footer-controls"><xf:button class="button--primary button--small u-pullRight js-quoteMessages" icon="quote">
+				{{ phrase('quote_messages') }}
+			</xf:button></span>
+		</div>
+	</div>
+</div>
+
+<xf:macro id="group" arg-items="!" arg-title="!" arg-explain="!" arg-badge="!">
+	<xf:set var="$anyForeign" value="{{ false }}" />
+	<xf:foreach loop="$items" value="$item"><xf:if is="$item.foreign"><xf:set var="$anyForeign" value="{{ true }}" /></xf:if></xf:foreach>
+	<div class="hbCrossQuote-group">
+		<h3 class="block-minorHeader">{$title}</h3>
+		<xf:if is="$anyForeign">
+			<div class="block-row block-row--minor">
+				<div class="hbCrossQuote-warning"><xf:fa icon="fa-exclamation-triangle" /> {$explain}</div>
+			</div>
+		</xf:if>
+		<ol class="listPlain">
+			<xf:foreach loop="$items" key="$key" value="$item">
+				<li class="js-hbCrossItem" data-id="{$key}">
+					<xf:macro id="message" arg-key="{$key}" arg-item="{$item}" arg-tick="{{ true }}" arg-badge="{{ $item.foreign ? $badge : '' }}" />
+				</li>
+			</xf:foreach>
+		</ol>
+	</div>
+</xf:macro>
+
+<xf:macro id="message" arg-key="!" arg-item="!" arg-tick="{{ false }}" arg-badge="">
+	<xf:set var="$content" value="{$item.content}" />
+	<xf:set var="$name" value="{{ $content.User ? $content.User.username : $content.username }}" />
+	<div class="message message--simple message--bordered message--multiQuoteList message--forceColumns">
+		<div class="message-inner">
+			<div class="message-cell message-cell--closer message-cell--action">
+				<xf:if is="$tick">
+					<xf:checkbox standalone="true">
+						<xf:option name="ticked[]" value="{$key}" class="js-hbCrossTick" checked="{{ !$item.foreign }}"
+							label="" aria-label="{{ phrase('hb_convo_quote_insert_x', {'name': $name})|for_attr }}" />
+					</xf:checkbox>
+				<xf:else />
+					<div class="nestable-handle" aria-label="{{ phrase('drag_handle')|for_attr }}">
+						<span class="u-muted"><xf:fa icon="fa-bars fa-2x" /></span>
+					</div>
+				</xf:if>
+			</div>
+			<div class="message-cell message-cell--closer message-cell--main">
+				<div class="message-content">
+					<div class="message-attribution">
+						<div class="contentRow contentRow--alignMiddle">
+							<div class="contentRow-figure">
+								<xf:avatar user="{$content.User}" size="xxs" defaultname="{$content.username}" href="" />
+							</div>
+							<div class="contentRow-main contentRow-main--close">
+								<ul class="listInline listInline--bullet">
+									<xf:if is="$badge"><li><span class="label label--orange">{$badge}</span></li></xf:if>
+									<li><xf:username user="{$content.User}" defaultname="{$content.username}" href="" /></li>
+									<li><xf:date time="{$item.date}" /></li>
+									<li>{{ $item.kind == 'post' ? $content.Thread.title : $content.Conversation.title }}</li>
+								</ul>
+							</div>
+							<span class="contentRow-extra">
+								<xf:button href="javascript:" class="button--small button--link js-removeMessage">
+									{{ phrase('remove') }}
+								</xf:button>
+							</span>
+						</div>
+					</div>
+
+					<article class="message-body">
+						{{ bb_code($item.quote === true ? $content.message : $item.quote, $item.context, $content) }}
+					</article>
+
+					<div class="message-gradient"></div>
+				</div>
+			</div>
+		</div>
+	</div>
+</xf:macro>

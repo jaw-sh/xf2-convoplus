@@ -98,4 +98,11 @@ $0]]></replace>
     <replace><![CDATA[$0
 				<xf:macro id="hb_convo_highlight_macros::nav" arg-conversation="{$conversation}" arg-messages="{$messages}" arg-highlights="{$hbHighlights}" arg-top="{{ true }}" />]]></replace>
   </modification>
+  <modification type="public" template="multi_quote_macros" modification_key="hb_convo_cross_quote_js" description="Loads the script that inserts quotes from threads into direct messages and the other way round." execution_order="10" enabled="1" action="str_replace">
+    <find><![CDATA[<xf:js src="xf/action.js, xf/message.js" min="1" />]]></find>
+    <replace><![CDATA[$0
+	<xf:if is="in_array($storageKey, ['multiQuoteThread', 'multiQuoteConversation'])">
+		<xf:js src="hb/convoplus/cross-quote.js" />
+	</xf:if>]]></replace>
+  </modification>
 </template_modifications>

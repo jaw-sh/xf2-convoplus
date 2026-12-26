@@ -62,6 +62,9 @@
     "XF-Pub-Controller-ReportController_HappyBoard-ConvoPlus-XF-Pub-Controller-ReportController.json": {
         "hash": "00183f52360d192ce7e7dd30d64bf36a"
     },
+    "XF-Pub-Controller-ThreadController_HappyBoard-ConvoPlus-XF-Pub-Controller-ThreadController.json": {
+        "hash": "a8301deba00761a25067641efd85d1e9"
+    },
     "XF-Report-ConversationMessageHandler_HappyBoard-ConvoPlus-XF-Report-ConversationMessageHandler.json": {
         "hash": "50380c8795dc3468ddbb49a0a55c6ad9"
     },
